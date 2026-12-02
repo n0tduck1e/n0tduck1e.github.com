@@ -4,6 +4,15 @@ html {
 	color-scheme: dark;
 }
 
+/* Hide every scrollbar; scrolling still works. */
+* {
+	scrollbar-width: none;
+	-ms-overflow-style: none;
+}
+*::-webkit-scrollbar {
+	display: none;
+}
+
 body {
 	background-color: black;
 	color: white;

@@ -27,4 +27,9 @@ pages = sorted((ROOT / 'html').glob('*.html'))
 for page in pages:
     (ROOT / page.name).write_text(TEMPLATE.format(name=page.name), encoding='ascii')
 
+# Remove stubs whose page no longer exists.
+for stub in ROOT.glob('*.html'):
+    if stub.name not in ('index.html', '404.html') and not (ROOT / 'html' / stub.name).exists():
+        stub.unlink()
+
 print('Wrote ' + str(len(pages)) + ' redirect stubs.')

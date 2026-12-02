@@ -2,6 +2,7 @@
 <html>
 <head>
 	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<meta name="description" content="quackland.tk - under construction">
 	<meta name="author" content="quackland.tk">
 	<title>quackland.tk</title>
@@ -17,6 +18,10 @@
 			top: 10%;
 			left: 10%;
 			color: #58db79;
+			max-width: 80vw;
+			max-height: 80vh;
+			overflow: auto;
+			z-index: 1;
 		}
 		a {
 			font-size: 15px;
@@ -31,6 +36,7 @@
 			top: 50%;
 			left: 50%;
 			transform: translate(-50%, -50%);
+			pointer-events: none;
 		}
 		details {
 			color: #58db79;
@@ -107,10 +113,19 @@
 						<td><a href="https://www.sentinelone.com/blog/xz-utils-backdoor-threat-actor-planned-to-inject-further-vulnerabilities/">XZ Utils Backdoor | Threat Actor Planned to Inject Further Vulnerabilities (SentinelOne)</a><br>
 					</tr>
 				</table>
-				</td>
 				</details>
+				</td>
 			</tr>
-
+			<tr>
+				<td><details>
+				<summary>Vulnerabilities</summary>
+				<table>
+					<tr><td><a href="vulns/index.html">All vulnerability writeups</a></td></tr>
+					<tr><td><a href="vulns/milesight/index.html">Milesight</a></td></tr>
+					<tr><td><a href="vulns/inhand-networks/index.html">InHand Networks</a></td></tr>
+					<tr><td><a href="vulns/tafe/index.html">TAFE and FieldBee</a></td></tr>
+				</table>
+				</details></td>
 			</tr>
 			<tr>
 				<td><details>
@@ -157,6 +172,7 @@
 					</tr>
 				</table>
 				</details>
+				</td>
 			</tr>
 			<tr>
 				<td>
@@ -167,8 +183,8 @@
 						<td><a href="https://www.github.com/not-duckie">Github</a><br>
 					</tr>
 				</table>
-				</td>
 				</details>
+				</td>
 			</tr>
 			<tr>
 				<td><a href="contact.html">Contact Me</a><br>

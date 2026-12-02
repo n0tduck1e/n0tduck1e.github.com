@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Sarthak Misraa">
+<title>Unauthenticated Modbus-TCP Stack Overflow in modbus_slave | Duckie</title>
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="../../vulns.css">
+<link rel="stylesheet" href="../../../styles/dracula.css">
+<script defer src="../../../js/highlight.pack.js"></script>
+</head>
+<body>
+<nav aria-label="Breadcrumb"><a href="../../../index.html">Home</a> | <a href="../../index.html">Vulnerabilities</a> | <a href="../index.html">Milesight</a></nav>
+<main><h1 id="unauthenticated-modbus-tcp-stack-overflow-in-modbus_slave">Unauthenticated Modbus-TCP Stack Overflow in <code>modbus_slave</code></h1>
+<h2 id="tags">Tags</h2>
+<p><code>unauthenticated</code>, <code>denial_of_service</code>, <code>stack_buffer_overflow</code>, <code>configuration_dependent</code>, <code>tested</code></p>
+<h2 id="disclosure-information">Disclosure information</h2>
+<div aria-label="Scrollable table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Vendor</td>
+<td>Milesight</td>
+</tr>
+<tr>
+<td>Product</td>
+<td>UG65 and UG67 LoRaWAN gateways</td>
+</tr>
+<tr>
+<td>Tested firmware</td>
+<td><code>60.0.0.50</code></td>
+</tr>
+<tr>
+<td>Component</td>
+<td><code>/usr/sbin/modbus_slave</code> (Modbus-TCP/RTU-over-TCP; root; init <code>S99modbus_slave</code>; PIE with symbols/DWARF; Milesight-forked <code>libmodbus.so.5.1.0</code>)</td>
+</tr>
+<tr>
+<td>Vulnerability class</td>
+<td>CWE-787, Out-of-bounds Write (unauthenticated remote stack buffer overflow; stack OOB read as a secondary effect)</td>
+</tr>
+<tr>
+<td>Suggested severity</td>
+<td>High (7.5) - unauthenticated remote crash of a root daemon; code execution assessed as not achievable from this primitive (see "Exploitability analysis")</td>
+</tr>
+<tr>
+<td>Validation status</td>
+<td>Tested; overflow threshold, daemon crash, and respawn recorded</td>
+</tr>
+<tr>
+<td>Discovery date</td>
+<td>2026-10-26</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="summary">Summary</h2>
+<p><code>modbus_slave</code> implements the gateway's Modbus slave feature: when a Modbus server is configured (Packet Forwarder -&gt; Protocol -&gt; Modbus), it accepts <strong>unauthenticated</strong> Modbus-TCP connections on the configured port (default 502) and maps device "objects" (configurable register blocks) into Modbus address space. Modbus has no authentication mechanism, so any LAN host with access to the listener can reach the parsing path described below.</p>
+<p>Each object definition carries a <code>register_num</code> field (register block size, "Register Quantity" in the web UI). The web UI limits this field to <strong>1..121, enforced only on the client side</strong> (<code>www/view/protocol/modbus/object.js</code>, <code>minvalue: 1, maxvalue: 121</code>). The daemon parses it with <code>util_json_get_int()</code> and <strong>does not validate the value</strong>. It accepts any integer, including values far above the UI maximum.</p>
+<p>On every Modbus write request (function codes 5, 6, 15, 16), <code>handle_modbus_write_req()</code> passes a pointer <em>into the 260-byte stack receive buffer</em> of <code>modbus_server_thread()</code> to <code>write_one_register()</code>, which converts the value to a hexadecimal string for the object cache:</p>
+<pre><code class="language-c">/* write_one_register @ file offset 0x6018 (Ghidra decompile, verified
+   against disassembly) */
+char buf[512];                                            /* sp+0x38  */
+...
+obj = find_modbud_object_by_addr(server, addr, type, slave, 1);
+util_data_to_hex_string(value_ptr,                        /* sp+0x10  */
+                        obj-&gt;register_num * 2,            /* config   */
+                        buf);                             /* 512 B    */
+strcmp(buf, obj + 0x2f8);                                 /* obj slot sp+0x238 */
+
+/* util_data_to_hex_string @ 0x13588 */
+for (i = 0; i &lt; len; i++)
+    sprintf(buf + 2*i, "%02x", src[i]);                   /* unbounded */
+</code></pre>
+<p><code>register_num == N</code> makes this loop write <code>N*4 + 1</code> bytes (2 ASCII hex characters per input byte, plus the final <code>sprintf</code> NUL) into the 512-byte stack buffer. <strong><code>register_num &gt;= 128</code> overflows the buffer</strong> and corrupts stack memory above it: the object-pointer slot at <code>sp+0x238</code>, the caller frames of <code>handle_modbus_write_req()</code> and <code>modbus_server_thread()</code>, and the receive buffer itself. The read side is equally unbounded: for FC 5/6 the source pointer addresses only 2 valid frame bytes, so the loop also <strong>reads up to ~750 bytes past the received frame</strong> up the thread stack.</p>
+<p>A single <strong>12-byte</strong> unauthenticated Modbus-TCP frame (FC 6, Write Single Register) reliably crashes the root daemon when any writable object with <code>register_num &gt;= 128</code> exists. The binary has no stack canary.</p>
+<p>Triggering frame (the value bytes do not affect the result):</p>
+<pre><code class="language-text">00 01 00 00 00 06   MBAP (txn 1, proto 0, len 6)
+01                  unit id
+06                  function code 6 (write single register)
+00 00               address of the object
+11 22               value
+</code></pre>
+<h2 id="root-cause-and-code-paths">Root cause and code paths</h2>
+<div aria-label="Scrollable table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Function</th>
+<th>File offset</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>parse_single_modbus_object</code></td>
+<td><code>0x6f0c</code></td>
+<td>reads <code>register_num</code> from <code>/etc/protocol/modbus/&lt;server&gt;.conf</code> with <code>util_json_get_int()</code> - <strong>no range check</strong> (stored at object <code>+0x1a4</code>)</td>
+</tr>
+<tr>
+<td><code>modbus_server_thread</code></td>
+<td><code>0x9200</code></td>
+<td><code>recv(fd, stack_buf, 0x104, 0)</code>; for FC &gt; 4 calls <code>handle_modbus_write_req(server, pdu, slave)</code> where <code>pdu</code> points into that stack buffer</td>
+</tr>
+<tr>
+<td><code>handle_modbus_write_req</code></td>
+<td><code>0x6498</code></td>
+<td>FC 5/6 -&gt; <code>write_one_register(server, addr, type, pdu+3, slave)</code>; FC 15/16 -&gt; <code>write_registers(...)</code></td>
+</tr>
+<tr>
+<td><code>write_one_register</code></td>
+<td><code>0x6018</code></td>
+<td>converts <code>register_num*2</code> source bytes to hexadecimal in <code>char buf[512]</code>; then <code>strcmp</code>/<code>snprintf</code> dereference the object pointer reloaded from the corrupted slot</td>
+</tr>
+<tr>
+<td><code>util_data_to_hex_string</code></td>
+<td><code>0x13588</code></td>
+<td>Unbounded <code>sprintf</code> loop with no additional NUL-termination handling beyond the final byte</td>
+</tr>
+<tr>
+<td><code>convert_data</code></td>
+<td><code>0x4170</code></td>
+<td>secondary sink: numeric branches convert <code>register_num*2</code> bytes to hexadecimal in the 256-byte heap field <code>obj+0x2f8</code> (overflows the field at <code>register_num &gt; 64</code>; extends beyond the 0x518 chunk at <code>&gt; 136</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Frame layout of <code>write_one_register</code> (from disassembly):</p>
+<pre><code class="language-asm">0x6018: sub  sp, sp, #0x240
+0x601c: stp  x29, x30, [sp]        ; own saved FP/LR BELOW the buffer
+0x6118: add  x1, sp, #0x38         ; 512-byte hex buffer
+0x612c: ldr  x0, [sp, #0x238]      ; object pointer slot immediately after
+0x6130: add  x1, x0, #0x2f8
+0x6138: bl   strcmp                ; &lt;- first victim of the overflow
+</code></pre>
+<p>With <code>register_num &gt;= 129</code> the object-pointer slot is overwritten with 8 ASCII hex characters, and the subsequent <code>strcmp(buf, obj'+0x2f8)</code> dereferences a wild pointer - this is the observed crash. With <code>register_num == 128</code> the final NUL lands on the first byte of the slot (<code>obj' = obj &amp; ~0xff</code>), which keeps the pointer inside the heap and leads to a later crash in <code>new_send_downlink_data()</code> (misaligned reference-array dereference) instead.</p>
+<h2 id="proof-of-concept">Proof of concept</h2>
+<p>The accompanying PoC, poc_modbus_tcp_hexoverflow.py, uses pwntools. It checks whether the service is running with an FC 3 read, sends the 12-byte FC 6 frame, and receives the normal echo reply, which <code>modbus_reply_with_address()</code> emits before the write handler corrupts the stack. It then probes again. A refused connection or missing listener indicates that the daemon has terminated.</p>
+<pre><code class="language-text">$ python3 poc_modbus_tcp_hexoverflow.py --host &lt;ip&gt; --port 502
+[*] pre-fire probe : alive
+[*] firing FC6 write to unit 1 addr 0 ...
+[*] echo reply: 000100000006010600001122
+[+] daemon crashed (listener gone / connection refused)
+</code></pre>
+<p>Verification object configuration used throughout (written to <code>/etc/protocol/modbus/srv1.conf</code>; server stanza in <code>server.conf</code> with <code>"connect_type":"modbus_tcp"</code>, <code>"slave_id_type":1</code>, <code>"enable":1</code>):</p>
+<pre><code class="language-json">[{"id":"1","lora_name":"str1","dev_eui":"525400FFFE123456",
+  "register_type":"holding_register","register_addr":0,
+  "register_num":400,"data_type":"string",
+  "payload_codec_object_id":0,"work_mode":"rw"}]
+</code></pre>
+<h3 id="observed-result-binary-level-test">Observed result - binary-level test</h3>
+<p>Threshold sweep, using a fresh instance and one FC 6 frame for each value:</p>
+<div aria-label="Scrollable table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th><code>register_num</code></th>
+<th>8</th>
+<th>121</th>
+<th>127</th>
+<th>128</th>
+<th>129</th>
+<th>136</th>
+<th>160</th>
+<th>400</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>result</td>
+<td>alive</td>
+<td>alive</td>
+<td>alive</td>
+<td><strong>SIGSEGV</strong></td>
+<td><strong>SIGSEGV</strong></td>
+<td><strong>SIGSEGV</strong></td>
+<td><strong>SIGSEGV</strong></td>
+<td><strong>SIGSEGV</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>The boundary matches the decompiled buffer exactly (<code>128*4 + 1 = 513 &gt; 512</code>). Values 121 (the UI maximum) and below are safe for this overflow, distinguishing values permitted by the UI from those accepted by the daemon.</p>
+<p>Core-dump forensics (DWARF intact): <code>bt</code> reports "corrupt stack"; saved return-address slots retain their original libc/text bytes with individual bytes overwritten; the faulting PC sits at the <code>ret</code> of a libc syscall trampoline (<code>libc+0x8932c</code>, <code>x30</code> at <code>libc+0x7d138</code>, a sem/futex call site) - the overflow corrupted a frame that was blocked in a syscall, and the process crashed while returning through that frame.</p>
+<h3 id="observed-result-service-integration-test">Observed result - service integration test</h3>
+<p>The test system was rebooted with the persistent service configuration shown above. The lab forwarded TCP <code>15002</code> to service port <code>502</code>. Running the PoC against that endpoint produced:</p>
+<pre><code class="language-text">$ python3 poc_modbus_tcp_hexoverflow.py --host 127.0.0.1 --port 15002
+[*] pre-fire probe : alive
+[*] firing FC6 write to unit 1 addr 0 ...
+[*] echo reply: 000100000006010600001122
+[+] daemon crashed (listener gone / connection refused)
+</code></pre>
+<p>On the test system, <code>pidof modbus_slave</code> showed a PID change (<code>939 -&gt; 1542</code>), indicating a crash and respawn. <code>/etc/urlog/modbus.log</code> recorded the execution path:</p>
+<pre><code class="language-text">17:03:54 New connection from 10.0.2.2:63183 on socket 9
+17:03:54 receive modbus write request for slave 1
+17:03:54 write_one_register addr:0 reg_type:holding_register data:... slave_id:1
+17:03:59 &lt;respawned instance startup lines&gt;
+</code></pre>
+<h2 id="affected-assets">Affected assets</h2>
+<ul>
+<li>Milesight UG65 / UG67 gateways, firmware <code>60.0.0.50</code> (any build shipping <code>/usr/sbin/modbus_slave</code> with the unbounded <code>util_data_to_hex_string</code>).</li>
+<li>Exposure requirement: the Modbus feature enabled with at least one writable object whose <code>register_num &gt;= 128</code>. The listener binds the configured interface on the configured port (default 502), all interfaces, no authentication (inherent to Modbus).</li>
+<li>Process privilege: <strong>root</strong> (procd, with no privilege drop). A crash triggers procd respawn; repeated requests produce a persistent crash loop (same class of availability impact as the <a href="../security-disclosure-eventcore-zero-length-dos.html">MS-09 <code>eventcore</code> finding</a>, but affecting the Modbus service).</li>
+</ul>
+<h2 id="attack-prerequisites">Attack prerequisites</h2>
+<ol>
+<li>Network reachability of the Modbus-TCP port (LAN-side by default; firewall posture for WAN interfaces was not assessed here).</li>
+<li>A writable object with <code>register_num &gt;= 128</code> in the server configuration. The web UI enforces 121 client-side only; the daemon and (per the related handler findings, where <code>lora_gateway_ubus</code> applies no field validation) the ubus backend accept arbitrary values. If the factory web credentials (<code>admin</code>/<code>password</code>) remain valid, an attacker can use that authenticated configuration step to create the object in one request. Subsequent Modbus requests require no login. Default-credential login is not an authentication bypass; see the shared tag definitions.</li>
+</ol>
+<h2 id="exploitability-analysis-why-this-is-dos-not-rce">Exploitability analysis (why this is DoS, not RCE)</h2>
+<p>The write primitive has three independent constraints that prevent control-flow hijacking. Each was verified against the disassembly, and every potential bypass listed below was tested or reviewed in code:</p>
+<ol>
+<li><strong>Character set.</strong> Every overflow byte is one of <code>0123456789abcdef</code> (<code>0x30</code>-<code>0x66</code>). Canonical AArch64 user pointers require the top two bytes to be <code>0x00</code>; the writer emits exactly one NUL, at the very end. Any fully overwritten pointer slot is therefore non-canonical.</li>
+<li><strong>4-character granularity.</strong> Output length is exactly <code>register_num*4</code>, so the write can only stop at offsets congruent to 512 (mod 4) above the buffer. The partial overwrites that would preserve a pointer's high bytes never align with the 8-byte slots (<code>obj @+512</code>, caller FP <code>@+520</code>, caller LR <code>@+528</code>). Enumerated stops k = 0..8 all land in non-executable or unmapped windows.</li>
+<li><strong>Dereference ordering.</strong> Any stop that reaches a return address first corrupts the object-pointer slot at <code>+512</code>; the subsequent <code>strcmp(buf, obj'+0x2f8)</code> faults before the corrupted return address is used. Observed crashes are wild reads, with RIP intact.</li>
+</ol>
+<p>Potential bypasses examined and ruled out:</p>
+<div aria-label="Scrollable table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Route</th>
+<th>Outcome</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>register_num = 128</code> object-pointer pivot (<code>obj' = obj &amp; ~0xff</code>)</td>
+<td>keeps a valid heap pointer; writes 255 hex chars confined to <code>[obj+0x208, obj+0x4f8]</code>; the intrusive list head at <code>+0x500</code> is 8 bytes out of reach by struct design; crashes in <code>new_send_downlink_data()</code> (misaligned reference-array pointer) before useful changes persist</td>
+</tr>
+<tr>
+<td>Partial overwrite of the caller's saved LR</td>
+<td>k=1 lands on the page start of a <code>r--p</code> segment; k=2/3 land unmapped (byte math in the session log)</td>
+</tr>
+<tr>
+<td>Read-side info leak via FC 16 source offset</td>
+<td>blocked by <code>is_last_addr_out_of_range()</code> - a write may not span past a single object's virtual span (observed: <code>last_addr:122 is out of range</code>)</td>
+</tr>
+<tr>
+<td>Leak via the stored hex value</td>
+<td><code>snprintf(obj+0x2f8, 0x100, ...)</code> truncates the string while it still contains only the attacker's own request bytes</td>
+</tr>
+<tr>
+<td>Rollback-path stack-&gt;mapping copy (<code>modbus_server_update_register</code> memcpy of <code>register_num*2</code> bytes from the 516-byte stack buffer, readable via FC 3 at <code>register_num &gt; 258</code>)</td>
+<td>an OOB read, but the same <code>convert_data()</code> call corrupts the object's list head with hexadecimal output, and a crash during the 30-second cache walk races the read; at most an information leak, with no stronger write primitive</td>
+</tr>
+<tr>
+<td>Milesight-forked <code>libmodbus.so.5.1.0</code> <code>modbus_reply_with_address()</code> (full attacker control over byte values, without a character-set constraint; the only location on this surface considered capable of supporting classic ROP)</td>
+<td>full branch audit performed (5.4 KB of code, all 12 function-code paths): FC 5/6 echo <code>memcpy</code> capped at the 260-byte recv limit into a 264-byte buffer; FC 3/4 responses &lt;= 254 bytes; FC 17 &lt;= 250 with explicit <code>MAX_ADU</code> check; FC 16/15 quantity and mapping bounds enforced - <strong>no overflow found</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>This primitive produces a reliable unauthenticated remote crash and can write hexadecimal characters derived from stack contents into the target stack. It does not provide instruction-pointer control. Achieving that would require a separate write primitive with byte-level control.</p>
+<h2 id="related-latent-issue-defense-in-depth">Related latent issue (defense-in-depth)</h2>
+<p><code>modbus_slave_handle_uplink()</code> (file offset <code>0xbb40</code>) passes a raw <code>json_object_get_string()</code> pointer to <code>modbus_server_update_register()</code> whose <code>convert_data()</code> <code>string</code> branch performs an <strong>unbounded <code>memcpy</code> of <code>strlen(value)</code> bytes into the same 516-byte stack buffer - no character-set constraint</strong>. It has zero call sites in <code>60.0.0.50</code> (dead code, documented in poc_modbus_string_overflow.py). If future firmware connects this function to a network path, the overflow would support ROP against the same service. Both issues should be fixed together, with a regression test.</p>
+<h2 id="additional-observations-from-the-investigation">Additional observations from the investigation</h2>
+<ul>
+<li><strong>Intermittent configuration-parser crash (requires configuration access):</strong> a non-array <code>/etc/protocol/modbus/server.conf</code> root object causes an intermittent SIGSEGV during <code>parse_json_file_to_server_config()</code> startup parse (2-of-3 lab runs, heap-layout dependent). Not reachable by an attacker without configuration write access; input validation also addresses it.</li>
+<li><strong>Silent write-path gating:</strong> <code>connect_type</code> values other than <code>"modbus_tcp"</code>/<code>"modbus_rtu_over_tcp"</code> serve reads but silently skip <code>handle_modbus_write_req()</code> - a behavior to account for during testing.</li>
+<li>Lab notes preserved in <code>/tmp/opencode/lab/</code> (cores, strace logs, threshold harness <code>threshold_sweep.sh</code>); the lab service launcher adds port forwarding (<code>15002 -&gt; 502</code>).</li>
+</ul>
+<h2 id="security-impact">Security impact</h2>
+<p>A 12-byte packet causes unauthenticated remote denial of service against a root system service. Repeated requests can maintain a crash loop as procd respawns the service. CVSS 3.1 base (assuming the feature is enabled and an over-wide object exists): <strong>AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H = 7.5 (High)</strong>. Where factory web credentials remain valid, a LAN attacker can first configure the required object and then trigger the crash. The feature and configuration prerequisites still apply.</p>
+<h2 id="recommended-remediation">Recommended remediation</h2>
+<ol>
+<li><strong>Validate <code>register_num</code> server-side</strong> in <code>parse_single_modbus_object()</code> (accept 1..121, reject others) - the authoritative fix; the web UI's client-side cap is not a control.</li>
+<li><strong>Bound the hex expansion</strong>: pass the destination capacity to <code>util_data_to_hex_string()</code> (e.g. <code>min(len*2, dest_size-1)</code> plus explicit NUL termination), and clamp the read length to the received frame length in <code>write_one_register()</code>/<code>write_registers()</code>.</li>
+<li>Apply the same capacity clamp in <code>convert_data()</code> for the <code>obj+0x2f8</code> cache field, and bound the rollback-path <code>memcpy</code> in <code>modbus_server_update_register()</code> to the 516-byte staging buffer.</li>
+<li>Re-validate object fields in the ubus handler that writes <code>/etc/protocol/modbus/*.conf</code> (backend-side), consistent with the related handler remediation.</li>
+<li>Remove or harden the dead <code>modbus_slave_handle_uplink()</code> caller.</li>
+<li>Build with stack canaries (<code>-fstack-protector-strong</code>) as defense-in-depth for this service.</li>
+</ol>
+<h2 id="notes-on-scope">Notes on scope</h2>
+<p>See the shared testing scope.</p>
+<ul>
+<li>Binary-level and service-integration tests used the firmware identified in the shared metadata; no hardware was damaged during testing.</li>
+<li>The Modbus feature is not enabled at boot on a factory device; the prerequisites section above describes the configuration states in which the exposure exists (feature-enabled, object with <code>register_num &gt;= 128</code>).</li>
+<li>Companion artifacts: poc_modbus_tcp_hexoverflow.py (PoC), poc_modbus_string_overflow.py (prior, related path analysis), vulnerability summary, MS-10, and research notes.</li>
+</ul></main>
+<footer><a href="../../../index.html">Home</a> | <a href="../../index.html">Vulnerabilities</a> | <a href="../index.html">Milesight</a></footer>
+<script>window.addEventListener('DOMContentLoaded', function () { if (window.hljs) hljs.highlightAll(); });</script>
+</body>
+</html>

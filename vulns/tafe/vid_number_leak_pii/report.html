@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Sarthak Misraa">
+<title>Unauthenticated Zoho criteria injection exposes vehicle CRM records | Duckie</title>
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="../../vulns.css">
+<link rel="stylesheet" href="../../../styles/dracula.css">
+<script defer src="../../../js/highlight.pack.js"></script>
+</head>
+<body>
+<nav aria-label="Breadcrumb"><a href="../../../index.html">Home</a> | <a href="../../index.html">Vulnerabilities</a> | <a href="../index.html">TAFE and FieldBee</a></nav>
+<main><h1 id="unauthenticated-zoho-criteria-injection-exposes-vehicle-crm-records">Unauthenticated Zoho criteria injection exposes vehicle CRM records</h1>
+<h2 id="summary">Summary</h2>
+<p>The public TMTL backend passes the <code>chassisNumber</code> query parameter into a Zoho
+CRM search criterion without neutralizing parentheses, boolean operators, or
+comparison operators. The endpoint also lacks authentication and object-level
+authorization.</p>
+<p>An unauthenticated caller can close the intended exact-match criterion and add
+an <code>or</code> condition. This changes a single-chassis lookup into a multi-record CRM
+query and returns the raw <code>Vehicle_Master</code> objects.</p>
+<p><strong>Affected endpoint:</strong></p>
+<pre><code class="language-text">GET https://DSTservicebe.tmtl.net/auth/vehicle-master?chassisNumber=...
+</code></pre>
+<p><strong>Suggested severity:</strong></p>
+<ul>
+<li>Critical</li>
+</ul>
+<p><strong>Relevant weaknesses:</strong></p>
+<ul>
+<li>CWE-943: Improper Neutralization of Special Elements in Data Query Logic</li>
+<li>CWE-862: Missing Authorization</li>
+<li>CWE-639: Authorization Bypass Through User-Controlled Key</li>
+<li>CWE-200: Exposure of Sensitive Information</li>
+</ul>
+<h2 id="confirmed-impact">Confirmed impact</h2>
+<p>Testing established all of the following without an Authorization header:</p>
+<div aria-label="Scrollable table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Test</th>
+<th style="text-align: right;">Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Direct lookup using the chassis disclosed in the public source map</td>
+<td style="text-align: right;">1 record, 178 fields</td>
+</tr>
+<tr>
+<td>Injected <code>or</code> with the known chassis as a control</td>
+<td style="text-align: right;">Returned the known record byte-for-byte</td>
+</tr>
+<tr>
+<td>Injected <code>starts_with</code> using a 15-character prefix</td>
+<td style="text-align: right;">5 records, 28,669 bytes</td>
+</tr>
+<tr>
+<td>Injected <code>starts_with</code> using a 12-character model/year prefix</td>
+<td style="text-align: right;">119 records, 673,639 bytes</td>
+</tr>
+<tr>
+<td>Injected pagination with <code>per_page=200</code></td>
+<td style="text-align: right;">10 successful page requests, 10 distinct pages</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each returned object is a raw Zoho CRM <code>Vehicle_Master</code> record with 178
+top-level fields. Confirmed field groups include customer and owner identity,
+dealer codes and contact points, chassis and registration numbers, production
+and delivery data, warranty status and dates, loyalty information, and internal
+Zoho record metadata. A single injected search can reach up to 2,000 records:
+Zoho's documented Search API ceiling.</p>
+<h2 id="how-the-criteria-injection-works">How the criteria injection works</h2>
+<p>The backend appears to construct a Zoho criterion equivalent to:</p>
+<pre><code class="language-text">(Chassis_No:equals:VALUE)
+</code></pre>
+<p>Because the raw parameter value is interpolated into the criterion, a caller
+can close the intended group and append an <code>or</code> clause. The backend's own
+trailing <code>)</code> then closes the injected group:</p>
+<pre><code class="language-text">X)or(Chassis_No:starts_with:PREFIX
+</code></pre>
+<p>The following broader expression is supported by Zoho's documented Search API.
+It was confirmed against TMTL with explicit approval; Zoho returned ten
+distinct pages for the paginated form:</p>
+<pre><code class="language-text">X)or(Chassis_No:not_equal:11)&amp;page=1&amp;per_page=200#
+</code></pre>
+<p>The <code>&amp;page</code> and <code>&amp;per_page</code> tokens are part of the parameter value, so the
+backend forwards them into the Zoho search request. The <code>#</code> fragment delimiter
+hides the backend's trailing <code>)</code> from the assembled criterion. Zoho honors the
+injected pagination parameters; the PoC stops at Zoho's documented 2,000-record
+Search API ceiling.</p>
+<p>Zoho reference: <a href="https://www.zoho.com/crm/developer/docs/api/v4/search-records.html">Search Records API</a></p>
+<h2 id="proof-of-concept">Proof of concept</h2>
+<p>The PoC first retrieves the public SSO configuration, then uses the vulnerable
+backend lookup with bounded retries. Prefix mode injects a Zoho <code>starts_with</code>
+criterion that can return multiple CRM records. Complete JSON responses are
+printed by default.</p>
+<pre><code class="language-bash">cd /home/duckie/Documents/rs/customer_research/tafe/vid_number_leak_pii
+
+# One page, summary only:
+python3 poc.py --criteria-expression 'Chassis_No:not_equal:11' \
+    --page 1 --per-page 200 --summary-only --attempts 2 --retry-delay 3
+
+# All available pages, summary only:
+python3 poc.py --criteria-expression 'Chassis_No:not_equal:11' \
+    --all-pages --per-page 200 --summary-only --attempts 2 --retry-delay 3
+</code></pre>
+<p>The exact-chassis mode (a 17-character chassis argument) and prefix mode
+(<code>--criteria-prefix PREFIX</code>) exercise the remaining query paths. The
+<code>--save-response DIRECTORY</code> option saves every complete response with
+directory mode 0700 and file mode 0600. The PoC identifies itself with the
+User-Agent <code>authorized-security-review/1.0</code>.</p>
+<p>The confirmed run made ten successful page requests and reached Zoho's
+documented Search API ceiling:</p>
+<div aria-label="Scrollable table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Stage</th>
+<th style="text-align: right;">Outcome</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Public configuration fetch (<code>GET /secrets/sso</code>)</td>
+<td style="text-align: right;">200 OK; response includes the Zoho refresh token</td>
+</tr>
+<tr>
+<td>Exact chassis lookup</td>
+<td style="text-align: right;">200 OK; 1 record, 178 fields</td>
+</tr>
+<tr>
+<td>Criteria injection control</td>
+<td style="text-align: right;">Returned the known record byte-for-byte</td>
+</tr>
+<tr>
+<td>Full paginated run</td>
+<td style="text-align: right;">10 pages of 200 records; stopped at the documented ceiling</td>
+</tr>
+</tbody>
+</table></div>
+<p>Some individual attempts failed with the backend message <code>Failed to refresh
+access token</code>, a Zoho token-refresh failure; later retries returned the
+records without any change to the request.</p>
+<h2 id="security-impact">Security impact</h2>
+<p>The flaw permits an internet user to query the company's server-authorized Zoho
+CRM connection without possessing an application account or Zoho credential.
+The anonymous <code>/secrets/sso</code> response additionally exposes the Zoho refresh
+token, scope, and client identifiers that the backend itself uses.</p>
+<h2 id="root-causes">Root causes</h2>
+<ul>
+<li>User input is interpolated into Zoho criteria without parsing or escaping.</li>
+<li>The lookup endpoint requires no authentication and performs no object-level
+  authorization, so every <code>Vehicle_Master</code> record is reachable.</li>
+<li>The anonymous <code>/secrets/sso</code> response discloses the Zoho refresh token used
+  by the server's own CRM connection.</li>
+</ul>
+<h2 id="recommendations">Recommendations</h2>
+<ul>
+<li>Require authentication before making any Zoho request.</li>
+<li>Construct Zoho criteria with a safe builder that separates field, operator,
+  and value, and rejects parentheses, boolean operators, and pagination tokens
+  in the value.</li>
+<li>Remove the Zoho refresh token from the anonymous <code>/secrets/sso</code> response and
+  rotate the exposed token and client secrets.</li>
+<li>Review API and Zoho audit logs for parentheses, <code>or</code>, <code>starts_with</code>, and
+  injected pagination parameters to detect prior abuse.</li>
+</ul>
+<h2 id="acceptance-criteria">Acceptance criteria</h2>
+<ul>
+<li>Unauthenticated requests to <code>/auth/vehicle-master</code> are rejected.</li>
+<li>For every accepted input the backend sends a literal, escaped value to Zoho;
+  injected parentheses, operators, and pagination tokens have no effect.</li>
+<li><code>/secrets/sso</code> no longer returns the Zoho refresh token.</li>
+</ul></main>
+<footer><a href="../../../index.html">Home</a> | <a href="../../index.html">Vulnerabilities</a> | <a href="../index.html">TAFE and FieldBee</a></footer>
+<script>window.addEventListener('DOMContentLoaded', function () { if (window.hljs) hljs.highlightAll(); });</script>
+</body>
+</html>

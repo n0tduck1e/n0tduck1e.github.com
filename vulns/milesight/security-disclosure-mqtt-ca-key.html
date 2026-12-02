@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Sarthak Misraa">
+<title>Embedded MQTT CA Private Key Permits Unauthorized Broker Access | Duckie</title>
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../vulns.css">
+<link rel="stylesheet" href="../../styles/dracula.css">
+<script defer src="../../js/highlight.pack.js"></script>
+</head>
+<body>
+<nav aria-label="Breadcrumb"><a href="../../index.html">Home</a> | <a href="../index.html">Vulnerabilities</a> | <a href="index.html">Milesight</a></nav>
+<main><h1 id="embedded-mqtt-ca-private-key-permits-unauthorized-broker-access">Embedded MQTT CA Private Key Permits Unauthorized Broker Access</h1>
+<h2 id="disclosure-information">Disclosure information</h2>
+<div aria-label="Scrollable table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Vendor</td>
+<td>Milesight</td>
+</tr>
+<tr>
+<td>Product</td>
+<td>UG65 and UG67 LoRaWAN gateways</td>
+</tr>
+<tr>
+<td>Tested firmware</td>
+<td><code>60.0.0.50</code></td>
+</tr>
+<tr>
+<td>Component</td>
+<td>Embedded Mosquitto broker and LoRa gateway bridge</td>
+</tr>
+<tr>
+<td>Vulnerability class</td>
+<td>CWE-321, Use of Hard-coded Cryptographic Key</td>
+</tr>
+<tr>
+<td>Suggested severity</td>
+<td>High</td>
+</tr>
+<tr>
+<td>Suggested CVSS 3.1</td>
+<td>8.1 (<code>CVSS:3.1/AV:A/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N</code>)</td>
+</tr>
+<tr>
+<td>Discovery date</td>
+<td>2026-10-12</td>
+</tr>
+<tr>
+<td>Reporter</td>
+<td>[Name or organization]</td>
+</tr>
+<tr>
+<td>Contact</td>
+<td>[Email address]</td>
+</tr>
+<tr>
+<td>Disclosure status</td>
+<td>Vendor notification pending</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="summary">Summary</h2>
+<p>Milesight UG65 and UG67 firmware version <code>60.0.0.50</code> contains the private key for the certificate authority used by the gateway's embedded MQTT broker. The firmware startup scripts use this CA to sign both the broker certificate and the gateway bridge client certificate. The broker listens on TCP port <code>18883</code>, requires a client certificate signed by the embedded CA, and uses the certificate identity as the MQTT username.</p>
+<p>Anyone who obtains the publicly distributed firmware can extract the CA private key and issue an arbitrary client certificate. In a local AArch64 service emulation of the firmware, a newly generated certificate signed with the extracted key successfully authenticated to the broker. The resulting client was permitted to subscribe to the wildcard topic <code>#</code> and publish a QoS 1 message.</p>
+<p>If a physical gateway exposes TCP port <code>18883</code> to an attacker and retains the CA from the firmware image, the attacker can bypass MQTT client authentication. If the same CA is retained across deployed gateways, one extracted firmware image may compromise the MQTT trust boundary for the affected fleet.</p>
+<h2 id="affected-assets">Affected assets</h2>
+<p>The analyzed firmware image has the following SHA-256 digest:</p>
+<pre><code class="language-text">010b6f8699b7074d4c3526efdd0451b8becd611501d76d50bbcbad765d9d98b7
+</code></pre>
+<p>The affected CA files are installed at:</p>
+<pre><code class="language-text">/etc/ssl/certs/ca-mqtt.crt
+/etc/ssl/certs/ca-mqtt.key
+</code></pre>
+<p>The CA private key is stored with file mode <code>0644</code>. The matching certificate is self-signed, has the <code>CA:TRUE</code> basic constraint, and has this SHA-256 fingerprint:</p>
+<pre><code class="language-text">4A:97:D5:69:C2:F6:F6:F6:AE:45:89:7D:D1:68:F6:24:31:90:17:08:82:9A:58:6F:A3:99:29:C1:7B:1B:69:0E
+</code></pre>
+<p>The SHA-256 digest of the public key derived from <code>ca-mqtt.key</code> is:</p>
+<pre><code class="language-text">35b0d89fcf1be0048975691dd2a63796d043fe649742a944b6ef65ba42b1e700
+</code></pre>
+<p>Only firmware version <code>60.0.0.50</code> was available for this assessment. Other versions and OEM variants have not been compared.</p>
+<h2 id="technical-details">Technical details</h2>
+<p>The Mosquitto configuration defines a non-loopback TLS listener:</p>
+<pre><code class="language-text">allow_anonymous false
+password_file /etc/mosquitto/pwd
+
+listener 18883
+protocol mqtt
+cafile /etc/ssl/certs/ca-mqtt.crt
+certfile /etc/ssl/certs/server.crt
+keyfile /etc/ssl/certs/server.key
+require_certificate true
+use_identity_as_username true
+</code></pre>
+<p>No <code>acl_file</code> or authentication plugin is configured. Consequently, possession of a certificate accepted by this listener provides the broker permissions available to an authenticated client.</p>
+<p>The Mosquitto startup script generates a new server key and signs its certificate with the CA private key distributed in the firmware:</p>
+<pre><code class="language-sh">openssl genrsa -out /etc/ssl/certs/server.key 2048
+chmod 644 /etc/ssl/certs/server.key
+openssl req -new -out /etc/ssl/certs/server.csr \
+    -key /etc/ssl/certs/server.key -subj "..."
+openssl x509 -req -in /etc/ssl/certs/server.csr \
+    -CA /etc/ssl/certs/ca-mqtt.crt \
+    -CAkey /etc/ssl/certs/ca-mqtt.key \
+    -CAcreateserial -out /etc/ssl/certs/server.crt -days 36500
+</code></pre>
+<p>The LoRa gateway bridge startup script independently uses the same CA key to sign its MQTT client certificate. This confirms that the CA private key is runtime signing material rather than an unused file.</p>
+<p>The gateway bridge defines these MQTT topic templates:</p>
+<pre><code class="language-text">gateway/&lt;MAC&gt;/rx       LoRa uplink traffic
+gateway/&lt;MAC&gt;/tx       LoRa downlink traffic
+gateway/&lt;MAC&gt;/stats    Gateway statistics
+gateway/&lt;MAC&gt;/ack      Acknowledgements
+gateway/&lt;MAC&gt;/config   Gateway configuration messages
+gateway/&lt;MAC&gt;/event    Gateway events
+</code></pre>
+<h2 id="security-impact">Security impact</h2>
+<p>An attacker who can reach TCP port <code>18883</code> can create a certificate trusted by the gateway and authenticate without knowing a legitimate device credential. In the tested service environment, the forged identity received unrestricted ordinary MQTT publish and subscribe access.</p>
+<p>This can enable:</p>
+<ul>
+<li>Monitoring MQTT topics and collecting gateway, sensor, status, event, or application data carried by the broker.</li>
+<li>Impersonating a trusted gateway bridge or other MQTT client.</li>
+<li>Publishing fabricated uplink, status, acknowledgement, configuration, or event messages.</li>
+<li>Publishing to downlink topics used by the gateway bridge. Whether a particular message results in a LoRa radio transmission depends on downstream format validation and was not tested.</li>
+<li>Replaying captured MQTT messages or interfering with application state and automation that trusts broker data.</li>
+<li>Disrupting service through conflicting, malformed, retained, or high-volume messages, subject to broker and consumer behavior.</li>
+<li>Forging server certificates if other clients use this CA for server authentication and the attacker can intercept or redirect their network traffic.</li>
+</ul>
+<p>The finding does not by itself provide SSH, web administrator, or operating-system access. Its direct effect is compromise of the MQTT certificate authentication boundary and the messages and actions reachable through that broker.</p>
+<h2 id="attack-prerequisites">Attack prerequisites</h2>
+<p>Exploitation requires:</p>
+<ol>
+<li>A copy of the affected firmware or another source of the embedded CA private key.</li>
+<li>Network access to the gateway's TCP port <code>18883</code>.</li>
+<li>A deployed gateway that still trusts the CA certificate distributed in the firmware.</li>
+</ol>
+<p>No valid Milesight account, MQTT password, existing client certificate, or physical access to the target gateway is required under the tested broker configuration.</p>
+<h2 id="proof-of-concept-validation">Proof of concept validation</h2>
+<p>Testing was performed against a local QEMU AArch64 service VM using the firmware userspace. The VM used an Alpine kernel and mounted the original firmware SquashFS read-only with a writable overlay. Network access was restricted to host loopback forwards.</p>
+<p>The validation sequence was:</p>
+<ol>
+<li>Extract <code>ca-mqtt.crt</code> and <code>ca-mqtt.key</code> from the firmware.</li>
+<li>Generate a temporary RSA client key and certificate signing request with an arbitrary common name.</li>
+<li>Sign the client certificate using the extracted CA private key and the <code>clientAuth</code> extended key usage.</li>
+<li>Connect to the emulated broker on TCP port <code>18883</code> using the generated certificate.</li>
+<li>Send an MQTT 3.1.1 <code>CONNECT</code> packet.</li>
+<li>Subscribe to the wildcard topic <code>#</code>.</li>
+<li>Publish a harmless QoS 1 message to a randomized <code>lab-review/impact-check/...</code> topic.</li>
+</ol>
+<p>Observed results:</p>
+<pre><code class="language-text">CONNECT accepted: True
+SUBSCRIBE # granted: True
+PUBLISH QoS1 acknowledged: True
+</code></pre>
+<p>A control connection without a client certificate was rejected during TLS negotiation with a <code>certificate_required</code> alert. Test keys and certificates were created in a temporary directory and removed after testing. No physical gateway, sensor, or production service was contacted.</p>
+<h2 id="reproduction-guidance-for-the-vendor">Reproduction guidance for the vendor</h2>
+<p>The issue can be verified safely on an isolated test gateway:</p>
+<ol>
+<li>Confirm that the device certificate at <code>/etc/ssl/certs/ca-mqtt.crt</code> has the fingerprint shown above.</li>
+<li>Confirm that TCP port <code>18883</code> is reachable only from the intended test network.</li>
+<li>Create a temporary client certificate signed by the CA key from the firmware image.</li>
+<li>Connect to the broker with that certificate and an arbitrary certificate common name.</li>
+<li>Subscribe to a dedicated test topic and publish a benign test message to it.</li>
+<li>Repeat without a client certificate to confirm that certificate authentication is otherwise enforced.</li>
+</ol>
+<p>Testing downlink topics should use a shielded RF environment, a non-production gateway, and a dedicated test device.</p>
+<h2 id="recommended-remediation">Recommended remediation</h2>
+<ol>
+<li>Treat the embedded CA private key and every certificate issued by it as compromised.</li>
+<li>Remove the CA private key from firmware images and from deployed gateways.</li>
+<li>Replace the CA certificate trusted by the MQTT listener. Removing only the private-key file does not invalidate certificates already issued by the exposed key.</li>
+<li>Generate a unique private key and certificate for every gateway during a controlled provisioning process.</li>
+<li>Keep the issuing CA offline or in an appropriately protected signing service or hardware security module.</li>
+<li>Add explicit topic ACLs that bind each certificate identity to the minimum required topic paths and operations.</li>
+<li>Restrict TCP port <code>18883</code> to required management interfaces and trusted network segments. Block it on WAN, guest Wi-Fi, and other untrusted interfaces.</li>
+<li>Store broker and client private keys with least-privilege ownership and mode, such as <code>0600</code>, and use hardware-backed key storage where supported.</li>
+<li>Provide an upgrade path that rotates the CA, broker certificate, gateway client certificate, and any dependent credentials without restoring the compromised trust anchor from configuration backups.</li>
+<li>Audit other firmware releases and related gateway models for the same certificate fingerprint or public-key digest.</li>
+</ol>
+<h2 id="verification-after-remediation">Verification after remediation</h2>
+<p>A corrected release should satisfy all of the following:</p>
+<ul>
+<li>The firmware image contains no CA or fleet-wide signing private key.</li>
+<li>Two factory-reset gateways have different client private keys and certificates.</li>
+<li>A certificate signed by the CA from firmware <code>60.0.0.50</code> is rejected.</li>
+<li>MQTT topic ACLs prevent a valid client from subscribing or publishing outside its assigned topic namespace.</li>
+<li>TCP port <code>18883</code> is unreachable from interfaces where MQTT management is not required.</li>
+<li>Configuration restore and firmware downgrade cannot restore the compromised CA.</li>
+</ul>
+<h2 id="scope-limitations">Scope limitations</h2>
+<p>The broker authentication bypass, wildcard subscription, and arbitrary test-topic publication were reproduced in the service VM. The VM does not reproduce the gateway's physical interface firewall policy, hardware provisioning state, LoRa concentrator, or complete network-server operation. A representative physical gateway is required to establish exposed interfaces, persistence across factory reset, and the downstream effect of messages published to operational topics.</p>
+<p>The presence of the same key in a firmware image distributed for UG65 and UG67 strongly indicates that installations retaining the image's CA share the same trust anchor. Fleet-wide exposure should be confirmed by comparing the CA certificate fingerprint or public-key digest across representative physical devices and firmware versions.</p>
+<h2 id="related-public-vulnerabilities">Related public vulnerabilities</h2>
+<ul>
+<li><a href="https://nvd.nist.gov/vuln/detail/CVE-2016-2357">CVE-2016-2357</a> covers a hard-coded SSL private key in older Milesight IP security cameras. It affects a different product and does not cover this gateway finding.</li>
+<li><a href="https://claroty.com/team82/disclosure-dashboard/cve-2024-31410">CVE-2024-31410</a> covers identical device certificates based on a hard-coded key that permitted client impersonation in CyberPower PowerPanel.</li>
+<li><a href="https://nvd.nist.gov/vuln/detail/CVE-2026-32324">CVE-2026-32324</a> covers reusable certificate and key material affecting MQTT communications in Anviz firmware.</li>
+</ul>
+<p>No public CVE specifically covering the MQTT CA private key in Milesight UG65 or UG67 firmware <code>60.0.0.50</code> was identified as of 2026-10-12.</p>
+<h2 id="disclosure-timeline">Disclosure timeline</h2>
+<div aria-label="Scrollable table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Date</th>
+<th>Event</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2026-10-12</td>
+<td>Firmware key and matching CA certificate identified</td>
+</tr>
+<tr>
+<td>2026-10-12</td>
+<td>Forged client authentication reproduced in isolated service VM</td>
+</tr>
+<tr>
+<td>2026-10-12</td>
+<td>Wildcard subscription and benign publication reproduced</td>
+</tr>
+<tr>
+<td>Pending</td>
+<td>Vendor notified</td>
+</tr>
+<tr>
+<td>Pending</td>
+<td>Vendor acknowledgement</td>
+</tr>
+<tr>
+<td>Pending</td>
+<td>Fixed firmware available</td>
+</tr>
+</tbody>
+</table></div></main>
+<footer><a href="../../index.html">Home</a> | <a href="../index.html">Vulnerabilities</a> | <a href="index.html">Milesight</a></footer>
+<script>window.addEventListener('DOMContentLoaded', function () { if (window.hljs) hljs.highlightAll(); });</script>
+</body>
+</html>

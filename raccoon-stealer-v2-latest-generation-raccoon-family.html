@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Sarthak Misraa">
+<title>Raccoon Stealer v2: The Latest Generation of the Raccoon Family</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="styles/dracula.css">
+<script src="js/highlight.pack.js"></script>
+</head>
+<body>
+<p><a href="index.html">Home</a></p>
+<h1>Raccoon Stealer v2: The Latest Generation of the Raccoon Family</h1>
+<p>Security Research Raccoon Stealer v2: The Latest Generation of the Raccoon Family SARTHAK MISRAA - Associate Security Researcher July 29, 2022 - 10 min read</p>
+<p>Originally published at <a href="https://www.zscaler.com/blogs/security-research/raccoon-stealer-v2-latest-generation-raccoon-family">Zscaler</a>.</p>
+<div><h2><strong>Introduction</strong></h2>
+<p>Raccoon is a malware family that has been sold as <strong>malware-as-a-service</strong> on underground forums since early 2019. In early July 2022, a new variant of this malware was released. The new variant, popularly known as Raccoon Stealer v2, is written in C unlike <a href="https://www.zscaler.com/blogs/security-research/threat-actors-distribute-malicious-vpn-apps-masquerading-popular-vendors">previous versions</a> which were mainly written in C++.</p>
+<p>The Raccoon Malware is a robust stealer that allows stealing of data such as passwords, cookies, and autofill data from browsers. Raccoon stealers also support theft from all cryptocurrency wallets.</p>
+<p>In this blog, ThreatLabz will analyze Raccoon Stealer v2 in the exe format, and highlight key differences from its predecessors. The authors of the Raccoon Stealer malware have announced that other formats are available, including DLLs and embedded in other PE files.</p>
+<p> </p>
+<h2><strong>Detailed Analysis</strong></h2>
+<p>Raccoon v2 is an information stealing malware that was first seen on 2022-07-03. The malware is written in C and assembly.</p>
+<p>Though we noticed a few new features in the newer variant as mentioned below, the data stealing mechanism is still the same as is seen in its predecessor:</p>
+<ol>
+<li>Base64 + RC4 encryption scheme for all string literals</li>
+<li>Dynamic Loading Of WinAPI Functions</li>
+<li>Discarded the dependence on Telegram API</li>
+</ol>
+<p>We have noticed a significant change in the way list of command and control servers is obtained. The Raccoon Malware v1 was seen abusing the Telegram network to fetch the list of command and control servers, whereas the newer variant has abandoned the use of Telegram. Instead, they use a hardcoded IP address of a threat-actor-controlled server to fetch the list of command and control servers from where the next stage payload (mostly DLLs) is downloaded.</p>
+<h2><strong> </strong></h2>
+<h2><strong>File Information</strong></h2>
+<ul>
+<li><strong>Malware Name: </strong>Raccoon Stealer v2</li>
+<li><strong>Language</strong>: C</li>
+<li><strong>File Type: </strong>exe</li>
+<li><strong>File Size</strong>: 56832</li>
+<li><strong>MD5</strong>:  0cfa58846e43dd67b6d9f29e97f6c53e</li>
+<li><strong>SHA1</strong>:  19d9fbfd9b23d4bd435746a524443f1a962d42fa</li>
+<li><strong>SHA256</strong>: 022432f770bf0e7c5260100fcde2ec7c49f68716751fd7d8b9e113bf06167e03</li>
+</ul>
+<p> </p>
+<h2><strong>Debug Information</strong></h2>
+<p>The analyzed file has debug data intact. According to the Debug headers compilation date was Thursday, 26/05/2022 13:58:25 UTC as shown in Figure 1.</p>
+<h2><img alt="image" loading="lazy" src="images/collected/8c0981fe68833492.png" style="max-width:100%;height:auto"/></h2>
+<p><em>Figure 1: Raccoon v2 Debug Headers</em></p>
+<p>We have also seen a change in how Raccoon Stealer v2 hides its intentions by using a mechanism where API names are dynamically resolved rather than being loaded statically. The stealer uses <strong>LoadLibraryW </strong>and <strong>GetProcAddress </strong>to resolve each of the necessary functions (shown in Figure 2). The names of the DLLs and WinAPI functions are stored in the binary as clear text.</p>
+<p><img alt="image" loading="lazy" src="images/collected/191ed3f66b8165eb.png" style="max-width:100%;height:auto"/></p>
+<p><em>Figure 2: Raccoon v2 dynamic resolution</em></p>
+<p><strong><u>List Of Loaded DLLs</u></strong></p>
+<ol>
+<li>kernel32.dll</li>
+<li>Shlwapi.dll</li>
+<li>Ole32.dll</li>
+<li>WinInet.dll</li>
+<li>Advapi32.dll</li>
+<li>User32.dll</li>
+<li>Crypt32.dll</li>
+<li>Shell32.dll</li>
+</ol>
+<p>Raccoon v1 did not employ dynamic resolution for used functions, therefore packed samples were often observed in the wild to evade detection mechanisms. Conversely, Raccoon v2 is often delivered unpacked. Figure 3 shows the imported DLLs for raccoon v1.</p>
+<p> </p>
+<p><img alt="image" loading="lazy" src="images/collected/d0815827217cba14.png" style="max-width:100%;height:auto"/></p>
+<p><em>Figure 3: Raccoon Stealer v1 imports (unpacked)</em></p>
+<p>Once resolution of functions is done, the stealer will run its string decryption routine. The routine is simple. RC4 encrypted strings are stored in the sample with base64 encoding. The sample first decodes the base64 encoding and then decrypts the encrypted string with the key '<strong>edinayarossiya</strong>'. This routine is followed for all the strings in function <strong>string_decryption()</strong>. The '<strong>string_decryption</strong>' routine is shown in Figure 4.</p>
+<p><img alt="image" loading="lazy" src="images/collected/969c78822a046ddc.png" style="max-width:100%;height:auto"/></p>
+<p><em>Figure 4: Raccoon v2 String Decryption Routine</em></p>
+<p>Previous versions of Raccoon Stealer did not encrypt string literals other than hard coded IP addresses. The Raccoon v2 variant overcomes this by encrypting all the plain text strings. Several of the plaintext strings of Raccoon v1 are shown in Figure 5.</p>
+<p><img alt="image" loading="lazy" src="images/collected/a5a5684e4b01527d.png" style="max-width:100%;height:auto"/></p>
+<p><em>Figure 5: Plaintext Strings In Raccoon v1</em></p>
+<p> </p>
+<p>After manual decryption of the Raccoon v1 sample strings, the following (Figure 6 and Figure 7) strings were obtained in plaintext format.</p>
+<p><img alt="image" loading="lazy" src="images/collected/5896db1ef8a85a46.png" style="max-width:100%;height:auto"/></p>
+<p><em>Figure 6: Raccoon v2 Decrypted Strings</em></p>
+<p><img alt="image" loading="lazy" src="images/collected/ec9a0ca882c5d065.png" style="max-width:100%;height:auto"/></p>
+<p><em>Figure 7: Raccoon v2 Decrypted Strings</em></p>
+<p>The command and control IP addresses are saved in the malware and follow the same decryption routine but have a different key, <strong>59c9737264c0b3209d9193b8ded6c127</strong>. The IP address contacted by the malware is '<strong>hxxp://51(.)195(.)166(.)184/</strong>'. The decryption routine is shown in Figure 8.</p>
+<p><img alt="image" loading="lazy" src="images/collected/de8c2f24f4064d6e.png" style="max-width:100%;height:auto"/></p>
+<p><em>Figure 8: IP Address Decryption Raccoon v2</em></p>
+<h2> </h2>
+<h2> </h2>
+<h2><strong>Decrypting Command and Control IP Address</strong></h2>
+<p>The encrypted command and control IP Address can be easily decrypted by using public tools such CyberChef as shown in Figure 9.</p>
+<p><img alt="image" loading="lazy" src="images/collected/8f970c13e7c823e7.png" style="max-width:100%;height:auto"/></p>
+<p><em>Figure 9: Raccoon v2 IP Address (via cyberchef utils)</em></p>
+<p>This technique is common between both versions of the malware. Figure 10 shows the same routine employed in Raccoon v1.</p>
+<p> </p>
+<p><img alt="image" loading="lazy" src="images/collected/df5a15b8fdd1414a.png" style="max-width:100%;height:auto"/></p>
+<p><em>Figure 10: Raccoon v1 setting up overhead before IP Address decryption</em></p>
+<p>Once all the overhead of setting up the functions and decryption of the strings is done, the malware will perform some checks before contacting the command and control server to download malicious DLLs and exfiltrate information.</p>
+<h2><strong> </strong></h2>
+<h2><strong>Overhead Before Exfiltration</strong></h2>
+<p>Before executing the core of the malware, certain checks are made to understand the execution environment. This includes making sure the malware isn't already running on the machine. Further the malware also checks if it's running as NT Authority/System.</p>
+<p>The malware gets a handle on mutex and checks if it matches a particular value or not. If it matches, the malware continues execution.</p>
+<p><strong>Value</strong>: 8724643052.</p>
+<p>This technique is used to make sure only one instance of malware is running at one time. Figure 11 depicts the Mutex check and creation for Raccoon v2, while Figure 12 depicts the similar procedure used in Raccoon v1.</p>
+<p><img alt="image" loading="lazy" src="images/collected/9e0831c984dd6f39.png" style="max-width:100%;height:auto"/></p>
+<p><em>Figure 11: Raccoon v2 Mutex Check</em></p>
+<p> </p>
+<p><img alt="image" loading="lazy" src="images/collected/9cc318dee378fd38.png" style="max-width:100%;height:auto"/></p>
+<p><em>Figure 12: Raccoon v1 Mutex Check</em></p>
+<p> </p>
+<p>By retrieving the Process token and matching the text "<strong>S-1-5-18</strong>," as shown in Figure 13, the malware determines if it is or is not operating as the <strong>SYSTEM</strong> user.</p>
+<p><img alt="image" loading="lazy" src="images/collected/7fb4643657dd0b26.png" style="max-width:100%;height:auto"/></p>
+<p><em>Figure 13: Raccoon v2 Enumerating Process Token</em></p>
+<p> </p>
+<p>If running as a SYSTEM user, the enumeration of all the running processes is done with the help of <strong>fun_CreateToolhelp32Snapshot. </strong>Otherwise, the malware moves forward without the enumeration. Figure 14 shows the '<strong>enumerate_processes()</strong>' function being called while Figure 15 shows the malware iterating over the Processes.</p>
+<p><img alt="image" loading="lazy" src="images/collected/9ccc073e65e9e026.png" style="max-width:100%;height:auto"/></p>
+<p><em>Figure 14: Raccoon v2 Enumerate Process</em></p>
+<p> </p>
+<p><img alt="image" loading="lazy" src="images/collected/9344ba0cc34b5321.png" style="max-width:100%;height:auto"/></p>
+<p><em>Figure 15: Raccoon v2 Iterating Process Struct</em></p>
+<p> </p>
+<p> </p>
+<h2><strong>Fingerprinting Host</strong></h2>
+<p>Once the malware is aware of the environment in which it's running, it starts to fingerprint the host. This malware uses functions such as:</p>
+<ol>
+<li>RegQueryValueExW for fetching machine ID</li>
+<li>GetUserNameW</li>
+</ol>
+<p>Figure 16 depicts the malware retrieving the Machine ID from the registry key "<strong>SOFTWAREMicrosoftCryptography</strong>" via the <strong>RegQueryKeyExW</strong> and <strong>RegQueryValueExW</strong> functions. Figure 17 depicts malware using the <strong>GetUserNameW</strong> function to retrieve a username.</p>
+<p><img alt="image" loading="lazy" src="images/collected/63b4f46abfaf6519.png" style="max-width:100%;height:auto"/></p>
+<p><em>Figure 16: Raccoon v2 Fetching MachineID</em></p>
+<p><img alt="image" loading="lazy" src="images/collected/622b64a0d014e974.png" style="max-width:100%;height:auto"/></p>
+<p><em>Figure 17: Raccoon v2 Fetching Username</em></p>
+<p> </p>
+<p><img alt="image" loading="lazy" src="images/collected/afabfd61750e05d4.png" style="max-width:100%;height:auto"/></p>
+<p><em>Figure 18: Raccoon v2: Username Buffer</em></p>
+<p> </p>
+<p>After all this is done, the malware will enumerate information such as <strong>MACHINE ID</strong> and <strong>username</strong> and then send the data to the remote command and control server.</p>
+<p>For this purpose, the malware creates a char string and starts appending these values to it. It starts by adding machine id and username. Figure 19 shows the built payload in buffer.</p>
+<p><img alt="image" loading="lazy" src="images/collected/7555b6c39ce8c8bf.png" style="max-width:100%;height:auto"/></p>
+<p><em>Figure 19: Raccoon v2: Fingerprinting Payload</em></p>
+<p> </p>
+<p>Next, it generates and appends <strong>configId</strong> which is the rc4 encryption key.</p>
+<p><strong>machineId=<machineguid>|<username>&amp;configId=<rc4></rc4></username></machineguid></strong></p>
+<p> </p>
+<h2><strong>Communications with Command and Control</strong></h2>
+<p>Communication with command and control takes place over plain text http protocol. The previously decrypted IP address <strong>hxxp://51(.)195(.)166(.)184/</strong> is used for command and control communication.</p>
+<p>The malware contacts the list of previously decrypted command and control IP addresses (<strong>stored in local_3c</strong>). Since this malware only contains one command and control IP Address, the post request is only made to one as seen in Figure 20.</p>
+<p><img alt="image" loading="lazy" src="images/collected/2404c9a7b0cb0d34.png" style="max-width:100%;height:auto"/></p>
+<p><em>Figure 20: Raccoon v2: Command and Control communication</em></p>
+<p> </p>
+<p><strong>Command and Control URL</strong></p>
+<p><strong><img alt="image" loading="lazy" src="images/collected/750e8cba5c2ad68d.png" style="max-width:100%;height:auto"/></strong></p>
+<p><em>Figure 21: Raccoon v2 URL in buffer</em></p>
+<p> </p>
+<p><strong>Request Headers</strong></p>
+<p><strong><img alt="image" loading="lazy" src="images/collected/936010aa291e5c91.png" style="max-width:100%;height:auto"/></strong></p>
+<p><em>Figure 22: Raccoon v2 Request Headers</em></p>
+<p> </p>
+<p>Once the request has been made, the malware checks if the content body length is zero or not. If no content is received from command and control or the content body length is zero, the malware exits. This check is made because the exfiltration mechanism of the malware requires command and control to respond with a list IP Addresses to exfiltrate data to. In Figure 23, this condition can be seen along with the '<strong>ExitProcess()</strong>'  function call.</p>
+<p><img alt="image" loading="lazy" src="images/collected/60e13e8718c44bab.png" style="max-width:100%;height:auto"/></p>
+<p><em>Figure 23: Raccoon v2 Verifying Response Content</em></p>
+<p> </p>
+<h2><strong>Discarded the dependence on Telegram bot</strong></h2>
+<p>The Raccoon v1 relied on the Telegram Bot API description page to fetch command and control IP addresses and establish connections. The recent malware variants (v2) from this family have started to hard-code IP addresses in the binary to achieve this task. Raccoon Malware v2 uses 5 hard coded IP addresses and iterates over them.</p>
+<p> </p>
+<h2><strong>Data Exfiltration</strong></h2>
+<p>The malware relies on response from command and control server to down the required DLLs and decides on the next course of action.</p>
+<p>As of the writing of this blog the command and control IP has died, thus analysis of traffic towards the host is not possible. ThreatLabz has previously observed that the command and control server provides information on where to download additional payloads from and which IP Address to use for further communications.</p>
+<p> </p>
+<p><img alt="image" loading="lazy" src="images/collected/290dfa6f912dd627.png" style="max-width:100%;height:auto"/></p>
+<p><em>Figure 24: Raccoon v2 pinging extracted IP Address</em></p>
+<p> </p>
+<p><strong>Grepped DLLs</strong></p>
+<p><strong><img alt="image" loading="lazy" src="images/collected/58c8a5d7d4282ac8.png" style="max-width:100%;height:auto"/></strong></p>
+<p><em>Figure 25: Raccoon v2 DLLs that are downloaded</em></p>
+<p> </p>
+<p>The malware uses a WINAPI call to <strong>SHGetFolderPathW</strong> to get a path to <strong>C:\Users\<user>\AppData</user></strong> and appends <strong>"Local"</strong> to it and uses it as the path to store stolen information before sending it to the command and control.</p>
+<p> </p>
+<p><img alt="image" loading="lazy" src="images/collected/9fac10a9c311ecb6.png" style="max-width:100%;height:auto"/></p>
+<p><em>Figure 26: Raccoon v2 Storage Path In Buffer</em></p>
+<p> </p>
+<h2><strong>Indicators Of Compromise</strong></h2>
+<p><strong>IP contacted by the analyzed sample of Raccoon v2.</strong></p>
+<p>55(.)195(.)166(.)184</p>
+<p>List Of Other IPs that act as an C2 for other samples can be found<a href="https://pastebin.com/RD0HRVw3"> <u>here</u></a>.</p>
+<p><strong>Downloaded DLLs</strong></p>
+<ol>
+<li>nss3.dll</li>
+<li>sqlite3.dll</li>
+<li>GdiPlus.dll</li>
+<li>Gdi32.dll</li>
+</ol>
+<p><strong>Path Used By the Malware</strong></p>
+<ol>
+<li>C:\Users\<username>\AppData\Local</username></li>
+</ol>
+<p><strong>Other samples observed in the wild of Raccoon v2.</strong></p>
+<ol>
+<li>0123b26df3c79bac0a3fda79072e36c159cfd1824ae3fd4b7f9dea9bda9c7909</li>
+<li>022432f770bf0e7c5260100fcde2ec7c49f68716751fd7d8b9e113bf06167e03</li>
+<li>048c0113233ddc1250c269c74c9c9b8e9ad3e4dae3533ff0412d02b06bdf4059</li>
+<li>0c722728ca1a996bbb83455332fa27018158cef21ad35dc057191a0353960256</li>
+<li>2106b6f94cebb55b1d55eb4b91fa83aef051c8866c54bb75ea4fd304711c4dfc</li>
+<li>263c18c86071d085c69f2096460c6b418ae414d3ea92c0c2e75ef7cb47bbe693</li>
+<li>27e02b973771d43531c97eb5d3fb662f9247e85c4135fe4c030587a8dea72577</li>
+<li>2911be45ad496dd1945f95c47b7f7738ad03849329fcec9c464dfaeb5081f67e</li>
+<li>47f3c8bf3329c2ef862cf12567849555b17b930c8d7c0d571f4e112dae1453b1</li>
+<li>516c81438ac269de2b632fb1c59f4e36c3d714e0929a969ec971430d2d63ac4e</li>
+<li>5d66919291b68ab8563deedf8d5575fd91460d1adfbd12dba292262a764a5c99</li>
+<li>62049575053b432e93b176da7afcbe49387111b3a3d927b06c5b251ea82e5975</li>
+<li>7299026b22e61b0f9765eb63e42253f7e5d6ec4657008ea60aad220bbc7e2269</li>
+<li>7322fbc16e20a7ef2a3188638014a053c6948d9e34ecd42cb9771bdcd0f82db0</li>
+<li>960ce3cc26c8313b0fe41197e2aff5533f5f3efb1ba2970190779bc9a07bea63</li>
+<li>99f510990f240215e24ef4dd1d22d485bf8c79f8ef3e963c4787a8eb6bf0b9ac</li>
+<li>9ee50e94a731872a74f47780317850ae2b9fae9d6c53a957ed7187173feb4f42</li>
+<li>bd8c1068561d366831e5712c2d58aecb21e2dbc2ae7c76102da6b00ea15e259e</li>
+<li>c6e669806594be6ab9b46434f196a61418484ba1eda3496789840bec0dff119a</li>
+<li>e309a7a942d390801e8fedc129c6e3c34e44aae3d1aced1d723bc531730b08f5</li>
+<li>f7b1aaae018d5287444990606fc43a0f2deb4ac0c7b2712cc28331781d43ae27</li>
+</ol>
+<h2> </h2>
+<h2><strong>Conclusion</strong></h2>
+<p>Raccoon Stealer sold as Malware-as-a-Service has become popular over the past few years, and several incidents of this malware have been observed. The Authors of this malware are constantly adding new features to this family of malware. This is the second major release of the malware after the first release in 2019. This shows that the malware is likely to evolve and remain a constant threat to organizations.</p>
+<h2><strong> </strong></h2>
+<h2><strong>Zscaler coverage</strong></h2>
+<p>We have ensured coverage for the payloads seen in these attacks via advanced threat signatures as well as our advanced cloud sandbox.</p>
+<p> </p>
+<p><img alt="image" loading="lazy" src="images/collected/6ace4ba38a61c551.png" style="max-width:100%;height:auto"/></p>
+<p><em>Figure 27: Zscaler Sandbox Detection</em></p>
+<p> </p>
+<p>Zscaler's multilayered cloud security platform detects indicators at various levels, as shown below:</p>
+<p><a href="https://threatlibrary.zscaler.com/threats/6138de3d-405e-46b3-a360-7689aef9e2ed"><strong><u>Win32.PWS.Raccoon</u></strong></a></p>
+</div><div><div><p><span>Disclaimer: This blog post has been created by Zscaler for informational purposes only and is provided "as is" without any guarantees of accuracy, completeness or reliability. Zscaler assumes no responsibility for any errors or omissions or for any actions taken based on the information provided. Any third-party websites or resources linked in this blog post are provided for convenience only, and Zscaler is not responsible for their content or practices. All content is subject to change without notice. By accessing this blog, you agree to these terms and acknowledge your sole responsibility to verify and use the information as appropriate for your needs.</span></p>
+</div></div>
+<script>hljs.highlightAll();</script>
+</body>
+</html>

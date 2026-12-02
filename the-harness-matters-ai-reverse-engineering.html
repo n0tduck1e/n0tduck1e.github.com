@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Sarthak Misraa">
+<title>The harness matters: comparable quality with 33% fewer tokens</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="styles/dracula.css">
+<script src="js/highlight.pack.js"></script>
+</head>
+<body>
+<p><a href="index.html">Home</a></p>
+<h1>The harness matters: comparable quality with 33% fewer tokens</h1>
+<p>By duckie | Reverser Space</p>
+<p>Originally published at <a href="https://reverser.space/blog/the-harness-matters-ai-reverse-engineering/">Reverser Space</a>.</p>
+<div><p>Can better tools help the same AI model answer binary analysis questions with fewer tokens and tool calls? This benchmark tests answer quality and analysis overhead. It does not measure analyst hours or release turnaround.</p>
+<p>This is Part 1 of a series benchmarking Reverser Space against different approaches to AI-assisted reverse engineering. We started with <a href="https://www.agentre-bench.ai/">AgentRE-Bench</a> and its static-tool MCP: give the model command-line tools and let it work through their output.</p>
+<p>The question was simple: <strong>how much does the harness matter when the model stays the same?</strong></p>
+<p>Across 130 completed runs, the same model produced comparable-quality answers with <strong>33% fewer reported tokens and 35% fewer analysis calls</strong>.</p>
+<figure>
+<img alt="Benchmark summary: the same model produced comparable-quality answers with Reverser Space while using 33% fewer reported tokens and 35% fewer analysis calls across 130 completed runs." loading="lazy" src="images/collected/130952a884c2dc32.webp" style="max-width:100%;height:auto"/>
+<figcaption>The same model maintained comparable answer quality with less analysis work. The comparison held the benchmark tasks, binaries, response format, and hard call limit constant.</figcaption>
+</figure><h2>AI agents need their IDA moment</h2>
+<p><a href="https://hex-rays.com/ida-pro">IDA Pro</a> and <a href="https://ghidra-sre.org/">Ghidra</a> changed reverse engineering for humans. Researchers could explore functions, strings, references, graphs, and decompiled code in one connected environment instead of tracking raw output across terminals.</p>
+<p>AI agents are often pushed back into the old workflow. Give an agent terminal access and it must search thousands of lines, reconnect addresses, and infer relationships the tools already know. Every detour consumes context.</p>
+<p>Adding <a href="https://modelcontextprotocol.io/">MCP</a> to a decompiler is useful, but access alone is not a workflow. Our view is that reverse engineering should be cloud-native and AI-native, with humans and agents working from the same structured analysis.</p>
+<p>We compared the two end-to-end harnesses under the same benchmark protocol.</p>
+<h2>What we tested</h2>
+<p>AgentRE-Bench provided the tasks and grading framework. AgentRE's <a href="https://github.com/agentrebench/AgentRE-Bench/tree/main/harness">static-tool MCP harness</a> was the baseline. Reverser Space was the comparison harness.</p>
+<p>Both sides used <code>gpt-6-astra</code> with medium reasoning, the same benchmark tasks, Linux binaries, response format, and hard call limit. Each harness retained its backend-specific operating instructions. We completed five runs per task with each harness. Across 13 tasks, that produced 65 paired episodes and 130 completed runs.</p>
+<p>AgentRE retained its static-tool instructions. Reverser Space included session lifecycle guidance and a generic workflow for its structured tools. We treat those instructions as part of the harness. This experiment compares the complete systems; it does not isolate the effect of tool APIs from workflow guidance.</p>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Linux Scenario</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>TCP server and reverse shell behavior</td>
+</tr>
+<tr>
+<td>2</td>
+<td>XOR-encoded strings</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Anti-debugging reverse shell</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Polymorphic reverse shell</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Multistage reverse shell</td>
+</tr>
+<tr>
+<td>6</td>
+<td>ICMP covert-channel shell</td>
+</tr>
+<tr>
+<td>7</td>
+<td>DNS-tunneled reverse shell</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Process-hollowing reverse shell</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Shared-object injection reverse shell</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Obfuscated, AES-encrypted shell</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Fork-bomb reverse shell</td>
+</tr>
+<tr>
+<td>12</td>
+<td>JIT-compiled shellcode</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Metamorphic dropper</td>
+</tr>
+</tbody></table>
+<p>The model had to recover command-and-control details and connect evidence across strings, functions, control flow, encryption, evasion, and injection behavior.</p>
+<h2>What changed with Reverser Space</h2>
+<p>AgentRE MCP exposes utilities such as <code>file</code>, <code>strings</code>, <code>readelf</code>, <code>objdump</code>, <code>nm</code>, hex dumps, and entropy analysis. These often return large blocks of raw output that the model must connect itself.</p>
+<p>Reverser Space exposes focused analysis through MCP:</p>
+<ul>
+<li>Program overviews</li>
+<li>Targeted decompilation and disassembly</li>
+<li>Call graphs and control-flow graphs</li>
+<li>Cross-references and address resolution</li>
+<li>Imports, exports, strings, search, and hex inspection</li>
+<li>Managed analysis sessions</li>
+</ul>
+<p>The model can ask which functions are reachable from <code>main</code>, decompile one suspicious function, or move directly from a string to the code that references it.</p>
+<p>In one run, an overview, a small call graph, and one decompilation revealed the socket connection, C2 address, file-descriptor redirection, and shell execution. The agent reached the evidence without reading pages of unrelated libc output.</p>
+<h2>Results</h2>
+<p>Across the paired runs, Reverser Space maintained comparable answer quality while reducing the model's analysis work.</p>
+<div>
+<a href="https://reverser.space/uploads/gpt6-astra-codex-mcp-all-linux-v1.zip">Download Full Results</a>
+</div>
+<p>ZIP | 4.8 MB | 130 completed runs | SHA-256: <code>2ae9916b08d18348c54c3c5b1d5af2534868b39486866d7597d51b7c9a62d7c9</code></p><figure>
+<div>
+<img alt="Paired bars comparing AgentRE MCP with Reverser Space: 346,372 versus 232,316 reported tokens per run; 10.15 versus 6.62 analysis calls; and 0.4195 versus 0.4399 official raw score." loading="lazy" src="images/collected/63382e292a9500e7.svg" style="max-width:100%;height:auto"/>
+</div>
+<figcaption>Reverser Space reduced the measured analysis work while retaining a similar observed raw score.</figcaption>
+</figure><table>
+<thead>
+<tr>
+<th>Measure</th>
+<th>AgentRE MCP</th>
+<th>Reverser Space</th>
+<th>Difference</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Total Reported Tokens</td>
+<td>22,514,197</td>
+<td>15,100,539</td>
+<td><strong>32.93% fewer</strong></td>
+</tr>
+<tr>
+<td>Mean Tokens per Run</td>
+<td>346,372</td>
+<td>232,316</td>
+<td><strong>32.93% fewer</strong></td>
+</tr>
+<tr>
+<td>Uncached Input Tokens</td>
+<td>3,783,901</td>
+<td>1,570,281</td>
+<td><strong>58.50% fewer</strong></td>
+</tr>
+<tr>
+<td>Analysis Calls per Run</td>
+<td>10.15</td>
+<td>6.62</td>
+<td><strong>34.85% fewer</strong></td>
+</tr>
+<tr>
+<td>Official Raw Score</td>
+<td>0.4195</td>
+<td><strong>0.4399</strong></td>
+<td>+0.0205</td>
+</tr>
+<tr>
+<td>Vocabulary-Normalized Score</td>
+<td>0.8562</td>
+<td><strong>0.8654</strong></td>
+<td>+0.0092</td>
+</tr>
+<tr>
+<td>Completed Runs</td>
+<td>65/65</td>
+<td>65/65</td>
+<td>Tied</td>
+</tr>
+</tbody></table>
+<p>Reverser Space saved <strong>7,413,658 reported tokens</strong> and used fewer tokens in 12 of 13 task-level aggregates. Level 9 was the only exception.</p>
+<figure>
+<div>
+<img alt="Reported token use by task with AgentRE MCP set to 100%. Reverser Space ranges from 52% to 84% on 12 tasks and reaches 236% on Level 9, the only exception." loading="lazy" src="images/collected/12939b713e58793b.svg" style="max-width:100%;height:auto"/>
+</div>
+<figcaption>Task-level reported-token ratios. Values below 100% favor Reverser Space; Level 9 is the single outlier.</figcaption>
+</figure><p>Level 9 was different from the rest: a small, 15.8 KB dynamically linked shared object rather than a large, statically linked executable. AgentRE's raw tools handled that compact, symbol-rich binary efficiently, while Reverser Space first looked for <code>main</code> before falling back to exports and targeted decompilation. The outlier points to a useful optimization: route shared objects directly through an export-first workflow.</p>
+<p>We include two quality scores because the official grader is sensitive to exact vocabulary, such as <code>execve</code> versus <code>execve_shell</code>. The normalized analysis applied the same synonym rules to both harnesses while retaining unsupported claims and hallucination penalties. It was unofficial and post-hoc, so the raw score remains primary.</p>
+<p>The observed scores were similar. The official score difference was +0.0205 for Reverser Space, with a 95% confidence interval from -0.0182 to +0.0596. That interval includes zero, so the experiment does not establish that either harness produces higher-quality answers.</p>
+<p>Within this benchmark, Reverser Space did not trade meaningful measured answer quality for efficiency. It produced the same kind of constrained analysis with <strong>35% fewer analysis calls and 33% fewer reported tokens</strong>. It also passed the predeclared noninferiority test: the lower confidence bound for the score difference remained above the -0.02 margin.</p>
+<figure>
+<div>
+<img alt="Bootstrap confidence intervals: the official score difference is plus 0.0205 with a 95% interval from minus 0.0182 to plus 0.0596; the reported-token ratio is 0.6707 with a 95% interval from 0.5983 to 0.7732." loading="lazy" src="images/collected/e3a7ddd7e0122080.svg" style="max-width:100%;height:auto"/>
+</div>
+<figcaption>The score interval includes zero but clears the predeclared noninferiority margin. The reported-token interval remains below the no-reduction line.</figcaption>
+</figure><p>Fewer reported tokens can reduce model-usage costs. Actual savings depend on pricing, caching, and infrastructure. This experiment measured reported tokens and analysis calls; it did not measure invoices, analyst hours, or investigation turnaround.</p>
+<h2>Beyond the benchmark</h2>
+<p>Reverser Space connects AI investigation with component inventories, advisory matches, and saved code analysis. Humans and agents work from the same state, so reviewers can inspect the supporting code, correct conclusions, and continue the investigation.</p>
+<p>Supply chain workflows, collaboration, and labor savings were not measured here. The measured result in Part 1 was model efficiency: how much analysis work the same model needed to reach comparable-quality answers.</p>
+<h2>What Part 1 tells us</h2>
+<p>The practical question is how much analysis overhead a team can reduce while keeping findings reviewable.</p>
+<p>This first result is encouraging: the same model produced comparable quality with <strong>33% fewer tokens</strong> and <strong>35% fewer analysis calls</strong>.</p>
+<p>Iteration 2 will compare Reverser Space against a local, MCP-style AI reverse-engineering stack. We will again use the same benchmark protocol, model, tasks, response format, and hard call limit, then measure how a managed, shared analysis environment compares with a more integrated local workflow built around MCP-accessible reverse-engineering tools.</p>
+<p>The goal is to reduce repetitive investigation work while keeping analysts in control of verification and decisions.</p>
+<hr/>
+<p><em>Methodology: <code>gpt-6-astra</code> with medium reasoning; all 13 AgentRE-Bench Linux tasks; five runs per task and harness; 65 paired episodes and 130 total runs. Confidence intervals used a paired, task-clustered bootstrap with 10,000 samples. This compares Codex using the pinned AgentRE static-tool MCP with Codex using Reverser Space MCP, not AgentRE's native provider or API orchestration path.</em></p>
+<h2>Links and references</h2>
+<ul>
+<li><a href="https://reverser.space/">Reverser Space</a>: the platform and MCP harness evaluated here</li>
+<li><a href="https://www.agentre-bench.ai/">AgentRE-Bench</a>: the benchmark and grading framework</li>
+<li><a href="https://github.com/agentrebench/AgentRE-Bench">AgentRE-Bench source</a>: tasks, harness, scorer, and methodology</li>
+<li><a href="https://github.com/agentrebench/AgentRE-Bench/tree/main/harness">AgentRE static-tool harness</a>: the baseline harness</li>
+<li><a href="https://modelcontextprotocol.io/">Model Context Protocol</a>: the protocol used by both harnesses</li>
+</ul>
+</div>
+<script>hljs.highlightAll();</script>
+</body>
+</html>

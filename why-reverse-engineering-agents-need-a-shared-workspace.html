@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Sarthak Misraa">
+<title>Reduce repeated reverse engineering. Keep the evidence.</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="styles/dracula.css">
+<script src="js/highlight.pack.js"></script>
+</head>
+<body>
+<p><a href="index.html">Home</a></p>
+<h1>Reduce repeated reverse engineering. Keep the evidence.</h1>
+<p>By duckie | Reverser Space</p>
+<p>Originally published at <a href="https://reverser.space/blog/why-reverse-engineering-agents-need-a-shared-workspace/">Reverser Space</a>.</p>
+<div><p>Leave an AI agent investigating a binary overnight. It follows references, examines functions, tests explanations, and records findings.</p>
+<p>By morning, I want to see what it examined, where it got stuck, and which claims I can verify. If another researcher ran an agent too, I want to see how our findings connect.</p>
+<p>That requires a shared investigation: code, changes, and evidence that outlast any one conversation.</p>
+<h2>Get a second opinion without rebuilding the investigation</h2>
+<p>Suppose you're reviewing a firmware release and an exposed network service needs investigation. You want to understand its request handling, check a suspected weakness, and identify the evidence needed before making a release decision.</p>
+<p>You've annotated its request handler and written notes about a suspicious code path. Before calling it a vulnerability, you want another researcher to check whether you've missed an access check.</p>
+<p>Sending a database is a lot of setup for that question. The other person may need to download it, open it in a compatible tool, and find the functions you mean. A screenshot is easier, until they want to follow a reference or inspect something just outside the frame.</p>
+<p>I'd rather send one URL.</p>
+<p>They open the research notes alongside the disassembly and decompilation in their browser. They can follow the addresses in the notes, inspect the caller, and look beyond the functions I highlighted. No database download, decompiler installation, or account needed for the read-only view.</p>
+<p>We can get straight to the question: "Have I missed a check here?" The notes don't have to be a finished report. They can include what I've ruled out and what I still don't understand.</p>
+<p>The dnsmasq example below shows the function list, disassembly, decompiled code, and cross-references from an extracted OpenWrt binary. These views let a reviewer inspect the code behind an investigation.</p>
+<figure>
+<a href="https://reverser.space/assets/img/supply-chain/2026-10-29/23-dnsmasq-ghidra-session.webp"><img alt="dnsmasq functions, disassembly, decompiled code, and cross-references from OpenWrt firmware." loading="lazy" src="images/collected/d550f5746d06ab8a.webp" style="max-width:100%;height:auto"/></a>
+<figcaption>Static analysis of dnsmasq from the OpenWrt firmware. Select the screenshot to view it full size.</figcaption>
+</figure><h2>Delegate routine analysis without tying up your laptop</h2>
+<p>The other thing I want is fairly mundane: to close my laptop while the work carries on.</p>
+<p>One binary might be manageable locally. Several related binaries, analysis databases, debug symbols, and agent workers can take a lot more memory and compute. I want to try those jobs without keeping my everyday computer occupied.</p>
+<p>That's why I put the setup in the cloud. I can allocate larger machines and more workers when the work calls for them. The agent runner lives there as well as the analysis tools. Moving just the decompiler wouldn't help if the agent deciding what to do next still stopped with my laptop.</p>
+<p>A lab server could do this too. The important part is that the job has its own resources and doesn't depend on someone's desktop session staying open.</p>
+<p>It also gives other people somewhere to launch their own agents. One person can trace a service's request handling while another examines a related binary or tries a different explanation. Independent jobs can run alongside each other. If one step needs the previous step's answer, extra machines won't change that.</p>
+<p>I still want limits on how much a run can spend and what it's allowed to change. Some jobs should stop and ask for a review. Leaving something running overnight shouldn't mean giving it permission to do anything it wants.</p>
+<figure>
+<a href="https://reverser.space/assets/img/supply-chain/2026-10-29/09-workspace.webp"><img alt="Saved OpenWrt AI investigation showing service observations and follow-up questions." loading="lazy" src="images/collected/c0b7fe37a058ee5b.webp" style="max-width:100%;height:auto"/></a>
+<figcaption>The saved firmware investigation keeps observations and follow-up questions available while its environment is stopped. Select the screenshot to view it full size.</figcaption>
+</figure><h2>Keep corrections and evidence ready for the next analyst</h2>
+<p>In Reverser Space, the shared URL opens the investigation rather than an exported copy. If I add an explanation to the notes while you're reading, the update stays in the same session. Analysis changes and agent activity are kept there too. I don't have to send another file or ask you to open a newer version.</p>
+<p>It has the familiar feel of a shared Google Doc: you can see who's there and work together while the research is changing. A read-only link lets someone watch. Inviting them as an editor lets them contribute to the analysis and notes.</p>
+<p>For a firmware service, that might mean discussing a check in the caller while an agent examines another path. The correction stays beside the code it refers to, where the next person can find it.</p>
+<p>We still have to verify the finding. Two agents can agree because they're both reading the same wrong type or misleading name. Decompilation depends on types, function boundaries, and calling conventions, as <a href="https://ghidra.re/ghidra_docs/GhidraClass/Advanced/improvingDisassemblyAndDecompilation.pdf">Ghidra's advanced analysis material</a> illustrates. A shared view makes that discussion easier; it doesn't settle whether the suspected vulnerability is real.</p>
+<h2>Get firmware security answers your team can review</h2>
+<p>I am building Reverser Space for device manufacturers whose firmware engineers also handle security. Our agents use our own world models to investigate zero-days and runtime backdoors, with findings engineers can inspect. Component inventories, SBOM checks, advisory matches, and version changes give that investigation context. Analysis, findings, and run history stay with the shared session.</p>
+<p>An agent can trace references and annotate functions while an analyst checks a suspected behavior. When another researcher joins, the names, comments, and notes are already there. They can see which paths were checked and what remains unresolved. The agent still needs limits on its permissions and spending.</p>
+<figure>
+<a href="https://reverser.space/assets/img/supply-chain/2026-10-29/15-research-report-reader.webp"><img alt="Saved dnsmasq advisory triage report marked Draft and Not verified." loading="lazy" src="images/collected/78d75707b42f5b25.webp" style="max-width:100%;height:auto"/></a>
+<figcaption>The saved dnsmasq report keeps advisory questions and follow-up work together. <strong>Draft / Not verified.</strong> Patch status, configuration, and exploitability still need validation. Select the screenshot to view it full size.</figcaption>
+</figure><p>If you're working with one agent on your own machine, integrations such as <a href="https://github.com/LaurieWired/GhidraMCP">GhidraMCP</a> or <a href="https://docs.binary.ninja/guide/mcp.html">Binary Ninja's MCP servers</a> may be all you need. I'm building for the point where you want to leave several jobs running, bring other people in, and not spend the next morning explaining what happened in each chat.</p>
+<p>For that firmware release, I'd want to come back to the paths we've checked, the access checks we've found, and the questions still open. If another researcher has time to help, I can send them the link. They can see the work so far and, with editor access, pick up a thread themselves.</p>
+<p>The same saved investigation can support a malware escalation, a vendor-software review, or a product-security decision. Analysts still verify the conclusions. The goal is to spend less specialist time repeating analysis and collecting evidence when another researcher or customer needs to review the work.</p>
+</div>
+<script>hljs.highlightAll();</script>
+</body>
+</html>

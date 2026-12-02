@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Sarthak Misraa">
+<title>Technical Analysis of Rhadamanthys Obfuscation Techniques</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="styles/dracula.css">
+<script src="js/highlight.pack.js"></script>
+</head>
+<body>
+<p><a href="index.html">Home</a></p>
+<h1>Technical Analysis of Rhadamanthys Obfuscation Techniques</h1>
+<p>Security Research Technical Analysis of Rhadamanthys Obfuscation Techniques NIKOLAOS PANTAZOPOULOS, SARTHAK MISRAA February 21, 2023 - 8 min read</p>
+<p>Originally published at <a href="https://www.zscaler.com/blogs/security-research/technical-analysis-rhadamanthys-obfuscation-techniques">Zscaler</a>.</p>
+<div><h2>Introduction</h2><p>First observed in December of 2022, <em>Rhadamanthys</em> is a malicious information stealer written in C++, which is being distributed mostly via malicious Google advertisements. The malware is designed to steal credentials from web browsers, VPN clients, email clients and chat clients as well as cryptocurrency wallets. Even though Rhadamanthys started to attract attention from the community in late 2022, early samples started to appear in August 2022. In this blog, the Rhadamanthys loader and main module are analyzed in detail including the virtual machine obfuscation based on Quake III, a custom embedded file system, and a weakness in the network encryption protocol.</p>
+</div><div><h2>Key Takeaways</h2><ul><li>Rhadamanthys is an information stealer that consists of two components, the loader and the main module (responsible for exfiltrating collected credentials).</li><li>The malware implements complex <a href="https://elis531989.medium.com/dancing-with-shellcodes-analyzing-rhadamanthys-stealer-3c4986966a88"><u>anti-analysis</u></a> techniques by using a public <a href="https://github.com/LordNoteworthy/al-khaser"><u>open source</u></a> library.</li><li>Rhadamanthys is capable of extracting credentials of various applications such as Keepass and cryptocurrency wallets.</li><li>One of the detected loaders uses a virtual machine (based on <a href="https://github.com/jnz/q3vm"><u>Quake III</u></a>) in order to protect several parts of its code.</li><li>Rhadamnthys uses a variation of the Hidden Bee format, which has been already described to a great extent by <a href="https://www.malwarebytes.com/blog/news/2019/05/hidden-bee-lets-go-down-the-rabbit-hole"><u>Malwarebytes</u></a>.</li><li>Rhadamnthys has its own file system, which includes an additional set of embedded modules.</li><li>Both the loader and the main module network communications can be decrypted due to an implementation flaw in their code.</li></ul>
+</div><div><h2>Technical Analysis</h2><p>The following subsections focus on the technical analysis of the Rhadamanthys components.</p><h3>Loader</h3><p>The loader consists of different stages until the actual loader starts its execution. We have categorized these stages as follows:</p><ul><li>Initialization Phase</li><li>Decompression Phase</li><li>Loader Phase</li></ul><h4>Initialization Phase</h4><p>During the initialization phase, Rhadamanthys main task is to decode an embedded block and pass the execution there. In addition, it detects and passes to the next phase the following information:</p><ol><li>Encrypted configuration</li><li>A compressed blob that contains modules for assisting with code injection and the in-memory loader</li></ol><p>In general, we have identified two different types of loaders. Interestingly in one of them, Rhadamanthys uses a virtual machine (Q3VM) in order to obfuscate its code and hide certain code details.</p><p>Each virtualized block of the protected code is executed by passing an integer value as a parameter to the interpreter of the virtual machine. The identified features of the protected code are summarized in Table 1 below.</p><div><table><tbody><tr><td><strong>Parameter</strong></td><td><strong>Code Description</strong></td></tr><tr><td>0</td><td>Decodes the next phase using the Base32 algorithm with the custom charset A-Z4-9=</td></tr><tr><td>1</td><td>Loads the Windows API functions <em>GetProcAddress</em> and <em>VirtualProtect</em> by using the ROR-13 hashing technique.</td></tr><tr><td>2</td><td>Calls the loaded <em>VirtualProtect</em> Windows API function to prepare the shellcode for execution.</td></tr><tr><td>3</td><td><p>Gets a set of strings and searches for them in the current's process memory space. These strings are:</p><p>i) avast.exe</p><p>ii) snxhk</p></td></tr></tbody></table></div><p>                                                    Table 1 - Rhadamanthys Virtualized functions</p><p>Additionally, we identified a sample, which includes a de-virtualized version of the last code block (parameter 3) and the PDB path:</p><p><code>d:\debugInfo\rhadamanthys\debug\sandbox.pdb</code></p><p><em>NOTE: The magic bytes of the VM bytecodes have been modified by the threat actors as an attempt to hide the usage of the tool that was used. Moreover, in more recent samples, they have added the XTEA algorithm as an additional layer of encryption for the decoded payload.</em></p><h4>Decompression Phase</h4><p>In the second phase, the decoded shellcode loads dynamically a set of Windows API functions and decompresses the loader's code using the LZSS algorithm.</p><h4>Loader Phase</h4><p>In the final stage, the loader decrypts its configuration using the RC4 algorithm and proceeds with the download process of the main module. The structure of the decrypted configuration is the following:</p><pre><code>struct config
+{
+  unsigned int Magic;
+  unsigned int Flag; // Used during command line parsing since version 0.4.1
+  unsigned char Key_Salt[0x10]; // Used during the AES decryption of the downloaded main module.
+  unsigned char C2[]; // The URL path to download the main module. The main module uses the same path for data exfiltration.
+};</code></pre><p>It is worth to note that the final stage of the loader has its own header structure, which is described below. The information derived from this structure is necessary for the loader in order to apply necessary code relocations.</p><pre><code>struct Loader_Header
+{
+  unsigned __int16 Magic; // Set to 52 53
+  unsigned __int16 Characteristics;
+  unsigned __int16 Sections_Number;
+  unsigned __int16 Sizeof_Header;
+  unsigned int Entry_Point_Offset;
+  unsigned int Stager_Size;
+  unsigned int Imports_Offset;
+  unsigned int  Imports_Size;
+  unsigned int  Unknown1;
+  unsigned int Unknown2;
+  unsigned int Relocation_Table_Offset;
+  unsigned int Relocation_Table_Size;
+  section Stager_Sections[5];
+};</code></pre><pre><code>struct section
+{
+  unsigned int Disk_Section_Offset;
+  unsigned int Rva_Section_Offset;
+  unsigned int Section_Size;
+};</code></pre><h4>Embedded File System</h4><p>When Rhadamnthys compromises a 64-bit host, the loader decompresses (LZMA) an embedded file system. The embedded file system includes several modules that aim to assist the execution process of the main module. The structure of the file system and its embedded modules along with a description of them (Table 2) are mentioned below.</p><pre><code>struct loader_embedded_vfs
+{
+  unsigned char hardcoded_value; // Set to 0xB
+  unsigned char num_of_modules;
+  unsigned __int16  base_Address;
+  module_info modules[num_of_modules];
+};
+ 
+struct module_info
+{
+  unsigned int module_hash; // MurmurHash. Used to detect the module.
+  unsigned char module_size_offset; // The byte is left shifted with the value 0xc.
+};</code></pre><div><table><tbody><tr><td><strong>Module Name</strong></td><td><strong>Description</strong></td></tr><tr><td>prepare.bin</td><td>Applies relocations and dynamic API loading.</td></tr><tr><td>dfdll.dll</td><td>Executable file written on disk. It loads and executes the downloaded payload.</td></tr><tr><td>unhook.bin</td><td>Detects if specified Windows API functions of NTDLL library have been hooked.</td></tr><tr><td>phexec.bin</td><td>Injects code by using the SYSENTER command while calling Windows API functions.</td></tr></tbody></table></div><p>                                             Table 2 - Identified embedded modules</p><p><em>NOTE:</em> <em>In case of a 32-bit compromised host, none of the above modules are required. Instead, Rhadamanthys generates a key by doing a bitwise XOR operation of the first byte of the downloaded module with the hard-coded byte value 0x21. The output is used as an XOR key to decrypt the first 108 bytes (header) of the downloaded payload</em></p><h3>Main module</h3><p>Similarly with the loader component, the main module has its own set of modules and components. As can be seen in Table 3, the main module has a variety of embedded components.</p><div><table><tbody><tr><td><strong>Module Name</strong></td><td><strong>Description</strong></td></tr><tr><td>KeePassHax</td><td>C# module to exfiltrate credentials of password management software KeePass.</td></tr><tr><td>Stubmod</td><td>Assists with communication between modules and Coredll by using a named PIPE.</td></tr><tr><td>Stub</td><td>Loads and executes the main module from disk.</td></tr><tr><td>Coredll</td><td>Main orchestrator.</td></tr><tr><td>Preload</td><td>Executes Coredll.</td></tr><tr><td>Runtime</td><td>C# module to execute PowerShell scripts.</td></tr><tr><td>Stubexec</td><td>Module, which injects code to another process (regsvr32).</td></tr><tr><td>/etc/license.key</td><td>Unknown. Potentially related to a license key.</td></tr><tr><td>/etc/puk.key</td><td>Elliptic Curve (NIST P-256) public key</td></tr><tr><td>/extension/%08x.lua</td><td>A set of LUA scripts, which are used for extracting credentials.</td></tr></tbody></table></div><p>                                             Table 3 - Main module embedded components</p><p> </p><p>Furthermore, instead of using hardcoded offsets to detect and extract them, Rhadamanthys uses the <a href="https://github.com/ladislav-zezula/StormLib/blob/master/src/SBaseCommon.cpp#L274"><u>MPQ hashing algorithm</u></a> to hash the name of the embedded component and generate a set of hashes. Then, it uses these hashes to scan its own memory in order to detect the appropriate component.</p>
+</div><div><h2>Network Communication</h2><p>In both the main module and the loader, the network communication is encrypted. This is achieved by generating at runtime a private/public pair of Elliptic Curve keys (NIST P-256 curve) and sending the public key to the command-and-control server. In the case of the loader, the public key is appended to the 'Cookie' and 'CSRF-TOKEN' headers. On the other hand, the main module uses the Websocket protocol. In that case, the main module sends the public key as soon as the communication has switched the protocol.</p><p>In addition to the above, in recent versions, the loader uses as a 'Host' header the domain <em>catalog.s.download.windowsupdate.com</em>.</p><p>Once the loader has sent the HTTP request to download the main module, the command-and-control server replies with a JPEG image, which contains the (encrypted) main module. The structure of the received image is the following:</p><pre><code>struct Downloaded_Payload
+{
+  unsigned char JFIF_Header[0x14];
+  unsigned int  Encrypted_Payload_Size;
+  unsigned char Expected_SHA1[0x14]; // Expected SHA-1 value once payload is decrypted.
+  unsigned char Key_Salt[0x20]; // Used for deriving the RC4 key
+  unsigned char public_key[0x40];
+  unsigned __int16 Marker; // 0xFFDB
+};</code></pre><p>The encrypted payload, which is located after the image data, has two layers of encryption. In the first layer, the derived shared secret and the key salt are hashed (SHA-1) and the output is used as an RC4 key. The decrypted output reveals a new structure that matches the Hidden Bee format shown below:</p><pre><code>struct payload_layer_1
+{
+  unsigned int magic; // set to !Rex
+  unsigned int module_size;
+  unsigned int module_data_offset;
+  unsigned char module_loader_shellcode[];
+  unsigned char module[module_size];
+};</code></pre><p>Lastly, Rhadamanthys executes the main module's shellcode loader, which derives an AES key from the public key along with the salt value of the configuration structure and decrypts the last layer of the main module. The decrypted output is then decompressed with the LZSS algortihm.</p><p><em>NOTE: The expected decrypted output should start with the string '!HADES'</em></p><p>It should be noted that despite using a secure encryption algorithm to safeguard the network communications, the procedure that Rhadamanthys uses to generate the Elliptic Curve keys suffers from a serious bug. </p><p>Upon execution, it calls the C function <em>time</em> to get the current epoch time of the compromised machine followed by a call to the <em>srand</em> function with the epoch time as a seed. Finally, it generates the secret scalar value by calling the C function <em>rand</em>.</p><p>As a result, we can brute-force the generated keys if we have a network capture of the first request to the server, which contains both the public key and the epoch time.</p>
+</div><div><h2>Zscaler Sandbox Detection</h2><p><img alt="Figure 1: Zscaler sandbox detection" loading="lazy" src="images/collected/9215c7fb82deb1c1.webp" style="max-width:100%;height:auto"/><br/>Figure 1: Zscaler sandbox detection<br/><br/> In addition to sandbox detections, Zscaler's multilayered cloud security platform detects indicators related to Rhadamanthys at various levels with the following threat names:</p><ul><li><a href="https://threatlibrary.zscaler.com/threats/ce9156e7-af2a-43e7-b1df-ff85d7b41b66"><strong><u>WIN32.PWS.Rhadamanthys</u></strong></a></li></ul>
+</div><div><h2>Indicators Of Compromise (IOCs)</h2><h3>Host Indicators</h3><div><table><tbody><tr><td><strong>SHA256 Hash</strong></td><td><strong>Description</strong></td></tr><tr><td>3300206b9867c6d9515ad09191e7bf793ad1b42d688b2dbd73ce8d900477392e</td><td>Rhadamanthys Loader</td></tr><tr><td>aebb1578371dbf62e37c8202d0a3b1e0ecbce8dd8ca3065ab26946e8449d60ae</td><td>Rhadamanthys Loader</td></tr><tr><td>9917b5f66784e134129291999ae0d33dcd80930a0a70a4fbada1a3b70a53ba91</td><td>Rhadamanthys Loader</td></tr></tbody></table></div><h3><br/>Network Indicators</h3><div><table><tbody><tr><td><strong>IOC</strong></td><td><strong>Description</strong></td></tr><tr><td>hxxp://45[.]66.151.81/blob/xxx.png</td><td>Command-and-Control server</td></tr><tr><td>hxxp://141[.]98.82.254/blob/is4mlw.suqp</td><td>Command-and-Control server</td></tr><tr><td>hxxp://85[.]208.136.26/blob/vpuu9i.7b4x</td><td>Command-and-Control server</td></tr></tbody></table></div>
+</div><div><div><p><span>Disclaimer: This blog post has been created by Zscaler for informational purposes only and is provided "as is" without any guarantees of accuracy, completeness or reliability. Zscaler assumes no responsibility for any errors or omissions or for any actions taken based on the information provided. Any third-party websites or resources linked in this blog post are provided for convenience only, and Zscaler is not responsible for their content or practices. All content is subject to change without notice. By accessing this blog, you agree to these terms and acknowledge your sole responsibility to verify and use the information as appropriate for your needs.</span></p>
+</div></div>
+<script>hljs.highlightAll();</script>
+</body>
+</html>

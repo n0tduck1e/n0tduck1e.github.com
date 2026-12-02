@@ -1,13 +1,15 @@
 <html>
 	<head>
 	<meta charset="UTF-8">
-	<meta name="description" content="quackland.tk - under construction">
-	<meta name="author" content="quackland.tk">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="description" content="quackland - malware research, reverse engineering, and CTF writeups">
+	<meta name="author" content="n0tduck1e">
+	<link rel="alternate" type="application/rss+xml" title="quackland" href="../feed.xml">
 	<link rel="stylesheet" href="/style.css">
 	<link rel="stylesheet" href="/styles/dracula.css">
-	<script src="js/highlight.pack.js"></script>
+	<script src="../js/highlight.pack.js"></script>
 	<script>hljs.highlightAll();</script>
-	<title>quackland.kr</title>
+	<title>Nasta Solutions 0-10</title>
 
 </head>
 <body>
@@ -42,12 +44,12 @@ Disallow: /s3cr3t/</code></pre>
 <p>This means all we have to do in order to gain access is add a header to the request. It can be achieved by capturing the request with burpe and editing the header or we can use the python script.</p>
 <p>So capture the request in BurpSuite and edit the <strong>Referer</strong> header in the proxy tab and send the request.</p>
 <figure>
-<img src="https://github.com/not-duckie/natas_solutions/raw/master/images/image.png" alt="burpe" /><figcaption aria-hidden="true">burpe</figcaption>
+<img src="https://github.com/n0tduck1e/natas_solutions/raw/master/images/image.png" alt="burpe" /><figcaption aria-hidden="true">burpe</figcaption>
 </figure>
-<p>I have written a python script for it. You can take a look it <a href="https://github.com/not-duckie/natas_solutions/blob/master/natas4/natas4.py">here</a></p>
+<p>I have written a python script for it. You can take a look it <a href="https://github.com/n0tduck1e/natas_solutions/blob/master/natas4/natas4.py">here</a></p>
 <h2 id="natas-5">Natas 5</h2>
 <p>We get a prompt that says <em>Access disallowed. You are not logged in</em>, to further investigate we could either user burpe to intercept the request and analyze it but we are using python for all the solutions so we inspect element to see the sent out requests and then a write suitable python requests. 1. Press <em>Ctrl+Shift+i</em> to open developer tools and click on <em>Networking</em> tab and then click on <em>ALL</em> (exactly below the network tab) to see all the requests. 1. Click on the request to select the GET request and then on right side click on <em>headers</em> tab. 1. On analyzing the headers we see a weird set-cookie <em>loggedin=0</em>, the set-cookie is the header in the response tag saying to set the cookie to this so the server could identify us as not logged in. 1. But we are hackerman :P we will do somewhat opposite of that, we will add that cookie but set it value to 1 or any other number other than zero</p>
-<p>I have written a python script for <a href="https://github.com/not-duckie/natas_solutions/blob/master/natas5/natas5.py">it</a> .</p>
+<p>I have written a python script for <a href="https://github.com/n0tduck1e/natas_solutions/blob/master/natas5/natas5.py">it</a> .</p>
 <h2 id="natas-6">Natas 6</h2>
 <p>The Page has a <em>Input secret</em> field, we see the source code for the form enumerations,</p>
 <pre><code>&lt;?
@@ -69,7 +71,7 @@ include &quot;includes/secret.inc&quot;;
 <p>Arguments can be passed to the webpage with the help of <strong>?</strong> parameter. Here in the challenge we see that the url <em>http://natas7.natas.labs.overthewire.org/index.php?page=home</em> is showing whatever the is being passed as t argument to the <em>page</em> parameter to the url. If not implemented properly this is know as <em>LFI (Local File Inclucsion)</em> vulnerability.</p>
 <p>So we give it a go and try to print the contents of /etc/passwd to confirm the vlun. we edit the url to be, <em>http://natas7.natas.labs.overthewire.org/index.php?page=/etc/passwd</em>.</p>
 <figure>
-<img src="https://github.com/not-duckie/natas_solutions/raw/master/natas7/images/1.png" alt="1.png" /><figcaption aria-hidden="true">1.png</figcaption>
+<img src="https://github.com/n0tduck1e/natas_solutions/raw/master/natas7/images/1.png" alt="1.png" /><figcaption aria-hidden="true">1.png</figcaption>
 </figure>
 <p>we get the contents of the /etc/passwd, it is vlunerable LFI. On examining the source we see that the password is stored in the path <em>/etc/natas_webpass/nata8</em>, thus we append the url and get our passwd,</p>
 <pre><code>http://natas7.natas.labs.overthewire.org/index.php?page=/etc/natas_webpass/natas8</code></pre>
@@ -114,7 +116,7 @@ Here we are injecting user controlled variable and essentially making the result
 <pre><code>1. \# -&gt; this in bash in is comment
 1. ^ -&gt; this is regex and meaning any word or string that starts, essentially meaning all the words or strings.
 
-I have written a python script to do the essentially the same. You can find it [here](https://github.com/not-duckie/natas_solutions/blob/master/natas9/natas9.py)
+I have written a python script to do the essentially the same. You can find it [here](https://github.com/n0tduck1e/natas_solutions/blob/master/natas9/natas9.py)
 
 ## Natas10
 Natas level 10 starts similar to the previous level, it prompts us with **Find words containing:** but we notice a new statement here **For security reasons, we now filter on certain characters**, lets view the source code:</code></pre>

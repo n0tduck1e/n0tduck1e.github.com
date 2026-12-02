@@ -1,15 +1,17 @@
 <html>
   <head>
 	<meta charset="UTF-8">
-	<meta name="description" content="quackland.tk - under construction">
-	<meta name="author" content="quackland.tk">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="description" content="quackland - malware research, reverse engineering, and CTF writeups">
+	<meta name="author" content="n0tduck1e">
+	<link rel="alternate" type="application/rss+xml" title="quackland" href="../feed.xml">
 	<link rel="stylesheet" href="/style.css">
 	<link rel="stylesheet" href="/styles/dracula.css">
-	<script src="js/highlight.pack.js"></script>
+	<script src="../js/highlight.pack.js"></script>
 	<script>
 	  hljs.highlightAll();
 	</script>
-	<title>quackland.kr</title>
+	<title>Let Me Sleep: Overview Of Modern Sleep Obfuscation Techniques</title>
   </head>
   <body>
 	<h1 id="let-me-sleep-overview-of-modern-sleep-obfuscation-techniques">Let Me Sleep: Overview Of Modern Sleep Obfuscation Techniques</h1>
@@ -106,7 +108,7 @@ CreateTimerQueueTimer( &amp;hNewTimer, hTimerQueue, NtContinue, &amp;RopMemDec, 
 							</pre>
 	<p>CreateTimerQueueTimer returns a handle to an object allocated on the heap rather than a kernel object, showing timer-queue timers are mostly implemented in the usermode and managed by worker thread in ntdll as part of the threadpool implementation.</p>
 	<figure>
-	  <img src="images/sleep_image5.png" alt="Function CreateTimerQueueTimer Call" />
+	  <img src="../images/sleep_image5.png" alt="Function CreateTimerQueueTimer Call" />
 	  <figcaption aria-hidden="true">Function CreateTimerQueueTimer Call</figcaption>
 	</figure>
 	<p>Further the technique uses NtContinue and along with previously filled CONTEXT structures to execute required functions (ex VirtualProtect) as callback functions.</p>
@@ -123,7 +125,7 @@ IN BOOLEAN				RaiseAlert
 								<code>NtContinue = GetProcAddress(GetModuleHandleA(&quot;Ntdll&quot;), &quot;NtContinue&quot;);</code>
 							</pre>
 	<figure>
-	  <img src="images/sleep_image10.png" alt="Resolving NtContinue Function Address" />
+	  <img src="../images/sleep_image10.png" alt="Resolving NtContinue Function Address" />
 	  <figcaption aria-hidden="true">Resolving NtContinue Function Address</figcaption>
 	</figure>
 	<p>The encryption and decryption of memory sections to evade in-memory sections is done via another undocumented WINAPI as well SystemFunction032. The api is also dynamically imported as seen before from Advapi32.</p>
@@ -131,7 +133,7 @@ IN BOOLEAN				RaiseAlert
 								<code>SysFunc032 = GetProcAddress(LoadLibraryA(&quot;Advapi32&quot;), &quot;SystemFunction032&quot;);</code>
 							</pre>
 	<figure>
-	  <img src="images/sleep_image8.png" alt="Resolving SystemFunction032 Function Address" />
+	  <img src="../images/sleep_image8.png" alt="Resolving SystemFunction032 Function Address" />
 	  <figcaption aria-hidden="true">Resolving SystemFunction032 Function Address</figcaption>
 	</figure>
 	<p>Further a hardcoded key used for rc4 encryption can also be found in memory.</p>
@@ -139,7 +141,7 @@ IN BOOLEAN				RaiseAlert
 								<code>CHAR KeyBuf[16] = { 0x55, 0x55, 0x55, 0x55, 0x55, 0x55, 0x55, 0x55, 0x55, 0x55, 0x55, 0x55, 0x55, 0x55, 0x55, 0x55 };</code>
 							</pre>
 	<figure>
-	  <img src="images/sleep_image9.png" alt="RC4 Hardcoded Key In Memory" />
+	  <img src="../images/sleep_image9.png" alt="RC4 Hardcoded Key In Memory" />
 	  <figcaption aria-hidden="true">RC4 Hardcoded Key In Memory</figcaption>
 	</figure>
 	<p>Since the use of NtContinue function call is essential to the working of this technique thus it can be leveraged as an reliable indicator. Although other functions such as RltRestoreContext can also be used here</p>
@@ -162,7 +164,7 @@ _EXCEPTION_RECORD	*ExceptionRecord
 	</pre>
 	<p>The waitable timers used in this proof of concept are components of the kernel (kernel timers).</p>
 	<figure>
-	  <img src="images/sleep_image11.png" alt="Creating Waitable Timers via CreateWaitableTimerW calls" />
+	  <img src="../images/sleep_image11.png" alt="Creating Waitable Timers via CreateWaitableTimerW calls" />
 	  <figcaption aria-hidden="true">Creating Waitable Timers via CreateWaitableTimerW calls</figcaption>
 	</figure>
 	<p>SetWaitableTimer activates the specified timer (HANDLE hTimer) after a given timer period has passed (const LARGE_INTEGER *lpDueTime). The proof of concept here initializes the pfnCompletionRoutine argument as NtContinue and lpArgToCompletionRoutine as CONTEXT structure stack it prepared earlier.</p>
@@ -177,19 +179,19 @@ _EXCEPTION_RECORD	*ExceptionRecord
 );</code>
 							</pre>
 	<figure>
-	  <img src="images/sleep_image6.png" alt="Function SetWaitableTimer for capturing CONTEXT call" />
+	  <img src="../images/sleep_image6.png" alt="Function SetWaitableTimer for capturing CONTEXT call" />
 	  <figcaption aria-hidden="true">Function SetWaitableTimer for capturing CONTEXT call</figcaption>
 	</figure>
 	<p>Similar to Ekko an extra instance of Waitable Timer is created and configured to capture the context via RtlCaptureContext and is later used in chaining of the functions using CONTEXT structure and NtContinue.</p>
 	<p>Moving forward standard procedure is followed that we have seen in earlier discussed techniques. CONTEXT structures are created and filled with captured context via RtlCaptureContext. Further appropriate values to registers such as RSP, RIP, RCX RDX, R8, R9 are set for calling required functions.</p>
 	<figure>
-	  <img src="images/sleep_image13.png" alt="Memcpy Call to populate CONTEXT" />
+	  <img src="../images/sleep_image13.png" alt="Memcpy Call to populate CONTEXT" />
 	  <figcaption aria-hidden="true">Memcpy Call to populate CONTEXT</figcaption>
 	</figure>
 	<h3 id="chaining-functions">Chaining Functions</h3>
 	<p>The technique used for chaining required functions is almost identical to Ekko. It calls NtContinue routine on completion of Waitable Timer to continue the execution to the crafted CONTEXT structure. The technique also uses a few common ROP gadgets (easily available in the memory space) and SleepEx to execute the sleeping functionality.</p>
 	<figure>
-	  <img src="images/sleep_image4.png" alt="Function SetWaitableTimer call" />
+	  <img src="../images/sleep_image4.png" alt="Function SetWaitableTimer call" />
 	  <figcaption aria-hidden="true">Function SetWaitableTimer call</figcaption>
 	</figure>
 
@@ -214,11 +216,11 @@ _EXCEPTION_RECORD	*ExceptionRecord
 		</code>
 	</pre>
 	<figure>
-	  <img src="images/sleep_image1.png" alt="Finding Gadgets In Memory State" />
+	  <img src="../images/sleep_image1.png" alt="Finding Gadgets In Memory State" />
 	  <figcaption aria-hidden="true">Finding Gadgets In Memory State</figcaption>
 	</figure>
 	<figure>
-	  <img src="images/sleep_image3.png" alt="Stack State" />
+	  <img src="../images/sleep_image3.png" alt="Stack State" />
 	  <figcaption aria-hidden="true">Stack State</figcaption>
 	</figure>
 	<p>The proof of concept employs Waitable Timers in order to achieve the objective of sleep obfuscation rather than using the userland implementation. This allows the technique to bypass detections that may flag techniques such as Ekko and Gargoyle. In brief the technique implements known concepts in a different manner to evade detection and make the malware more stealthy.</p>

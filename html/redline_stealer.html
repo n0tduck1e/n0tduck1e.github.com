@@ -1,13 +1,15 @@
 <html>
 	<head>
 	<meta charset="UTF-8">
-	<meta name="description" content="quackland.tk - under construction">
-	<meta name="author" content="quackland.tk">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="description" content="quackland - malware research, reverse engineering, and CTF writeups">
+	<meta name="author" content="n0tduck1e">
+	<link rel="alternate" type="application/rss+xml" title="quackland" href="../feed.xml">
 	<link rel="stylesheet" href="/style.css">
 	<link rel="stylesheet" href="/styles/dracula.css">
-	<script src="js/highlight.pack.js"></script>
+	<script src="../js/highlight.pack.js"></script>
 	<script>hljs.highlightAll();</script>
-	<title>quackland.kr</title>
+	<title>RedLine Malware: Stealer Written In .Net</title>
 
 </head>
 <body>
@@ -18,7 +20,7 @@
 <p>The main propagation vector of the malware is phishing. Users are tricked into downloading malware disguised as trusted software such as GCleaner, Anydesk etc. The malware analyzed in this advisory was downloaded from one such active malware hosting server which was hosting 8 different binaries of the same malware family.</p>
 <p>It was recently discovered after being offline for a while the command and control server (sozigylkal.xyz) is online once again and the malware seems to be active.</p>
 <figure>
-<img style="background-color:grey;" src="images/redline_stealer_image26.png" alt="Command And Control Architecture" /><figcaption aria-hidden="true">Command And Control Architecture</figcaption>
+<img style="background-color:grey;" src="../images/redline_stealer_image26.png" alt="Command And Control Architecture" /><figcaption aria-hidden="true">Command And Control Architecture</figcaption>
 </figure>
 <h2 id="description">Description</h2>
 <p>Redline Stealer is .Net based 32 bit malware that is available as MAAS (Malware As A Service) on underground forums. The malware attack vector is based around social engineering and phishing techniques in order to trick users into installing it. Common variants observed are disguising itself as legit software such as Anydesk or GCleaner.</p>
@@ -27,7 +29,7 @@
 <p>Recent versions of Redline malware also allows attackers to steal cryptocurrency. This family of malware also allows the ability to upload and download files, execute commands and periodically send back information about the infected computer.</p>
 <p>After enumerating and collecting all the information from the infected system, they are stored in sqlite files, which is later exfiltrated. Malware does not leave any persistence on the system other than the sqlite files and is killed after a reboot. But it only requires fews minutes on the system to collect and exfiltrate data thus killing the process as soon as it is found is recommended.</p>
 <figure>
-<img src="images/redline_stealer_image30.png" alt="Basic Activity Diagram" /><figcaption aria-hidden="true">Basic Activity Diagram</figcaption>
+<img src="../images/redline_stealer_image30.png" alt="Basic Activity Diagram" /><figcaption aria-hidden="true">Basic Activity Diagram</figcaption>
 </figure>
 <h1 id="detailed-analysis">Detailed Analysis</h1>
 <h4 id="file-identification">File identification</h4>
@@ -46,25 +48,25 @@
 <p>RedLine Stealer is .Net malware that uses ChannelFactory connection with command and control to load malicious dll and exfiltrate data. The malware is feature rich and allows an attacker to enumerate information on the computer and even download and launch processes on the system.</p>
 <p>The malware is obfuscated and thus will require a .Net deobfuscator in order to analyze it. The Use of a tool called de4dot was made in order to deobfuscate the malware.</p>
 <figure>
-<img src="images/redline_stealer_image15.png" alt="de4dot tool usage" /><figcaption aria-hidden="true">de4dot tool usage</figcaption>
+<img src="../images/redline_stealer_image15.png" alt="de4dot tool usage" /><figcaption aria-hidden="true">de4dot tool usage</figcaption>
 </figure>
 <p>The main function of the malware is simple, it basically calls the Execute() function via EntryPoint().</p>
 <figure>
-<img src="images/redline_stealer_image6.png" alt="Main Function" /><figcaption aria-hidden="true">Main Function</figcaption>
+<img src="../images/redline_stealer_image6.png" alt="Main Function" /><figcaption aria-hidden="true">Main Function</figcaption>
 </figure>
 <p>Execute function is where things start to happen in the malware. The first thing the function calls is a decryption routine which decrypts the strings defined in the entry section. In malware that is analyzed in this case there are only two strings defined i.e IP and Key.</p>
 <figure>
-<img src="images/redline_stealer_image7.png" alt="Connection Request To C2 Server" /><figcaption aria-hidden="true">Connection Request To C2 Server</figcaption>
+<img src="../images/redline_stealer_image7.png" alt="Connection Request To C2 Server" /><figcaption aria-hidden="true">Connection Request To C2 Server</figcaption>
 </figure>
 <figure>
-<img src="images/redline_stealer_image11.png" alt="Defined String" /><figcaption aria-hidden="true">Defined String</figcaption>
+<img src="../images/redline_stealer_image11.png" alt="Defined String" /><figcaption aria-hidden="true">Defined String</figcaption>
 </figure>
 <p>Decryption Routine is simple all it does is decode the string from base64 and xor it with key and base64 decodes the resulting string onces again. A python based implementation of the decryption routine was created in order to retrieve the command and control domain.</p>
 <figure>
-<img src="images/redline_stealer_image19.png" alt="xor scheme" /><figcaption aria-hidden="true">xor scheme</figcaption>
+<img src="../images/redline_stealer_image19.png" alt="xor scheme" /><figcaption aria-hidden="true">xor scheme</figcaption>
 </figure>
 <figure>
-<img src="images/redline_stealer_image27.png" alt="Decryption Scheme" /><figcaption aria-hidden="true">Decryption Scheme</figcaption>
+<img src="../images/redline_stealer_image27.png" alt="Decryption Scheme" /><figcaption aria-hidden="true">Decryption Scheme</figcaption>
 </figure>
 <p><strong>Python Implementation</strong></p>
 <pre><code>from base64 import b64decode
@@ -92,24 +94,24 @@ print(decrypt(string,key))</code></pre>
 <p>Once the string is decrypted the a for loop is started to connect to all the domains that were listed in string separated by “|”. Malware creates a ChannelFactory connection to the remote c2 allowing share dll with server. This will allow malware to load and run certain malware from remote dll. Most of the commands that allow malware to run and download files and create processes are all implemented in the remote dll.</p>
 <p>This indicated that this malware was written to receive command from more than one command and control framework. The request is successful connection is established a channel is stored in “serviceInterfacce” variable. If any of the listed command and control server is not available the malware will sleep for 5 seconds and then try again.</p>
 <figure>
-<img src="images/redline_stealer_image32.png" alt="Requesting Remote Connection" /><figcaption aria-hidden="true">Requesting Remote Connection</figcaption>
+<img src="../images/redline_stealer_image32.png" alt="Requesting Remote Connection" /><figcaption aria-hidden="true">Requesting Remote Connection</figcaption>
 </figure>
 <p>Once a successful connection is established the malware will run a function called TryGetArgs with class object settings passed as a reference. TryGetArgs will arguments from connection established earlier and it fails to do so then it will return false and report the failure. These arguments saved in the “settings” variable are later used in scanning methods to get more control over what type of data is enumerated and saved by the malware.</p>
 <figure>
-<img src="images/redline_stealer_image18.png" alt="UwU" /><figcaption aria-hidden="true">UwU</figcaption>
+<img src="../images/redline_stealer_image18.png" alt="UwU" /><figcaption aria-hidden="true">UwU</figcaption>
 </figure>
 <figure>
-<img src="images/redline_stealer_image12.png" alt="Try Get Args Functions" /><figcaption aria-hidden="true">Try Get Args Functions</figcaption>
+<img src="../images/redline_stealer_image12.png" alt="Try Get Args Functions" /><figcaption aria-hidden="true">Try Get Args Functions</figcaption>
 </figure>
 <figure>
-<img src="images/redline_stealer_image3.png" alt="Remote Defined Functions" /><figcaption aria-hidden="true">Remote Defined Functions</figcaption>
+<img src="../images/redline_stealer_image3.png" alt="Remote Defined Functions" /><figcaption aria-hidden="true">Remote Defined Functions</figcaption>
 </figure>
 <figure>
-<img src="images/redline_stealer_image2.png" alt="Scan Results Handling" /><figcaption aria-hidden="true">Scan Results Handling</figcaption>
+<img src="../images/redline_stealer_image2.png" alt="Scan Results Handling" /><figcaption aria-hidden="true">Scan Results Handling</figcaption>
 </figure>
 <p>ResultFactory.Create is where all the malicious things happen. First it sets up a few lists in the result variable that was passed to it for holding enumerated information then calls several functions and tries to steal as much information as possible from the computer.</p>
 <figure>
-<img src="images/redline_stealer_image23.png" alt="All Scanning Categories" /><figcaption aria-hidden="true">All Scanning Categories</figcaption>
+<img src="../images/redline_stealer_image23.png" alt="All Scanning Categories" /><figcaption aria-hidden="true">All Scanning Categories</figcaption>
 </figure>
 <p>“GetGeoStep” function is called the first thing in the enumeration phase. This function tires to enumerate the information about:</p>
 <ul>
@@ -131,7 +133,7 @@ print(decrypt(string,key))</code></pre>
 <li>http://checkip.dyndns.org</li>
 </ul>
 <figure>
-<img src="images/redline_stealer_image9.png" alt="Geo Location Enumeration" /><figcaption aria-hidden="true">Geo Location Enumeration</figcaption>
+<img src="../images/redline_stealer_image9.png" alt="Geo Location Enumeration" /><figcaption aria-hidden="true">Geo Location Enumeration</figcaption>
 </figure>
 <p>Once that is all done system enumeration is begun. System enumeration is done by 22 functions labeled from GetHardwareStep1 to GetHardwareStep21. These functions do all the heavy lifting and enumerate everything on the system. This includes:-</p>
 <ul>
@@ -152,19 +154,19 @@ print(decrypt(string,key))</code></pre>
 </ul>
 <p>Once that is all done, “SeenBefore” function is called which basically checks if the malware was run before and its storage directory is created or not. If the directory is not present it is created and if present it returns false.</p>
 <figure>
-<img src="images/redline_stealer_image16.png" alt="SeenBefore Call" /><figcaption aria-hidden="true">SeenBefore Call</figcaption>
+<img src="../images/redline_stealer_image16.png" alt="SeenBefore Call" /><figcaption aria-hidden="true">SeenBefore Call</figcaption>
 </figure>
 <figure>
-<img src="images/redline_stealer_image21.png" alt="SeenBefore Code" /><figcaption aria-hidden="true">SeenBefore Code</figcaption>
+<img src="../images/redline_stealer_image21.png" alt="SeenBefore Code" /><figcaption aria-hidden="true">SeenBefore Code</figcaption>
 </figure>
 <p>Once that is all done the malware will call function TryGetTasks and then call function TryCompleteTask in order to fetch and run those tasks on the system and exfiltrate information off the system.</p>
 <figure>
-<img src="images/redline_stealer_image17.png" alt="Replace Empty Values" /><figcaption aria-hidden="true">Replace Empty Values</figcaption>
+<img src="../images/redline_stealer_image17.png" alt="Replace Empty Values" /><figcaption aria-hidden="true">Replace Empty Values</figcaption>
 </figure>
 <p>Malware utilized Channel Factory to load and call functions off an external dll. This allowed malware to evade few of the Anti viruses out there. Other than that malware showed all the characteristics of a stealer. During execution it collected system information in 21 different steps and even enumerated location, ip, blacklisted domain etc. Further malware allowed the ability to download and launch external executables on the infected system which is different from other malware in the stealer category.</p>
 <p>Since the malware is being sold on underground forums, attacks from this malware family will be seen in the future thus deploying defenses against this family of malware will come in handy. Execution Flow</p>
 <center>
-<img src="images/redline_stealer_image22.png" alt="Replace Empty Values" /><figcaption aria-hidden="true">Execution Flow</figcaption>
+<img src="../images/redline_stealer_image22.png" alt="Replace Empty Values" /><figcaption aria-hidden="true">Execution Flow</figcaption>
 </center>
 <h1 id="indicator-of-compromise">Indicator of Compromise</h1>
 <h2 id="command-and-control-server">Command And Control Server</h2>
@@ -176,19 +178,19 @@ print(decrypt(string,key))</code></pre>
 <li><p><strong>Ports Open</strong>: 80,22,443</p></li>
 </ul>
 <figure>
-<img src="images/redline_stealer_image31.png" alt="nmap scan results" /><figcaption aria-hidden="true">nmap scan results</figcaption>
+<img src="../images/redline_stealer_image31.png" alt="nmap scan results" /><figcaption aria-hidden="true">nmap scan results</figcaption>
 </figure>
 <ul>
 <li><strong>Current IP</strong>: 185.183.98.8</li>
 </ul>
 <h3 id="ports-443">Port: 443</h3>
 <figure>
-<img src="images/redline_stealer_image5.png" width=auto height=400px alt="https server image" /><figcaption aria-hidden="true">https server image</figcaption>
+<img src="../images/redline_stealer_image5.png" width=auto height=400px alt="https server image" /><figcaption aria-hidden="true">https server image</figcaption>
 </figure>
 <h2 id="malware-hosting-server">Malware Hosting Server</h2>
 <p>IP: 136.144.41.133 City: San Francisco Zip Code: 94119 Region Name: California Country Name: United States Latitude: 37.7751 Longitude: -122.419 Service Running on Port 443: Tiny File Manager</p>
 <h3 id="files-hosted-on-port-80-8-files">Files Hosted on Port 80: 8 Files</h3>
-<p><img src="images/redline_stealer_image10.png" alt="files hosted" /> </p>
+<p><img src="../images/redline_stealer_image10.png" alt="files hosted" /> </p>
 <table>
 <colgroup>
 <col style="width: 50%" />
@@ -258,10 +260,10 @@ print(decrypt(string,key))</code></pre>
 <li>C:\Users\admin\AppData\Local\Temp\tmp6ECC.tmp</li>
 </ul>
 <figure>
-<img src="images/redline_stealer_image13.png" alt="File Images" /><figcaption aria-hidden="true">File Images</figcaption>
+<img src="../images/redline_stealer_image13.png" alt="File Images" /><figcaption aria-hidden="true">File Images</figcaption>
 </figure>
 <p>File Contents</p>
-<p><img src="images/redline_stealer_image33.png" alt="tmp6E4A.tmp" /> <img src="images/redline_stealer_image1.png" alt="tmp6E5A.tmp" /> <img src="images/redline_stealer_image24.png" alt="tmp6ECC.tmp" /></p>
+<p><img src="../images/redline_stealer_image33.png" alt="tmp6E4A.tmp" /> <img src="../images/redline_stealer_image1.png" alt="tmp6E5A.tmp" /> <img src="../images/redline_stealer_image24.png" alt="tmp6ECC.tmp" /></p>
 <h2 id="yara-rule-for-malware-family-detection">Yara Rule For Malware Family Detection</h2>
 <pre><code>rule redline_payload {
 

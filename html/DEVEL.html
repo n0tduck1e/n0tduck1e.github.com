@@ -1,13 +1,15 @@
 <html>
 	<head>
 	<meta charset="UTF-8">
-	<meta name="description" content="quackland.tk - under construction">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="description" content="quackland - malware research, reverse engineering, and CTF writeups">
+	<link rel="alternate" type="application/rss+xml" title="quackland" href="../feed.xml">
 	<link rel="stylesheet" href="/style.css">
-	<meta name="author" content="quackland.tk">
+	<meta name="author" content="n0tduck1e">
 	<link rel="stylesheet" href="/styles/dracula.css">
-	<script src="js/highlight.pack.js"></script>
+	<script src="../js/highlight.pack.js"></script>
 	<script>hljs.highlightAll();</script>
-	<title>quackland.kr</title>
+	<title>DEVEL</title>
 
 </head>
 <body>
@@ -42,21 +44,21 @@
 <h2 id="ftp">FTP</h2>
 <p>Using the ftp command, we login with username anonymous and password anything to view the files.</p>
 <figure>
-<img src="images/devel/ftp_anonymous.png" alt="ftp screenshot" /><figcaption aria-hidden="true">ftp screenshot</figcaption>
+<img src="https://github.com/n0tduck1e/hackthebox_writeups/raw/master/images/devel/ftp_anonymous.png" alt="ftp screenshot" /><figcaption aria-hidden="true">ftp screenshot</figcaption>
 </figure>
 <p>Since we have write permissions on the server, (can be test by uploading any file on it with <code>put</code> command), lets upload a aspx shell to get <strong>RCE</strong>.</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">put</span> shell.aspx</span></code></pre></div>
 <p>which gave us, the RCE as follows</p>
 <figure>
-<img src="https://github.com/not-duckie/hackthebox_writeups/raw/master/images/devel/RCE.png" alt="RCE gained" /><figcaption aria-hidden="true">RCE gained</figcaption>
+<img src="https://github.com/n0tduck1e/hackthebox_writeups/raw/master/images/devel/RCE.png" alt="RCE gained" /><figcaption aria-hidden="true">RCE gained</figcaption>
 </figure>
 <h2 id="privilege-escalation">Privilege Escalation</h2>
 <p>Upgraded the RCE to a full meterpreter shell with hat manual exploit. found this from systeminfo</p>
 <figure>
-<img src="https://github.com/not-duckie/hackthebox_writeups/raw/master/images/devel/systeminfo.png" alt="systeminfo" /><figcaption aria-hidden="true">systeminfo</figcaption>
+<img src="https://github.com/n0tduck1e/hackthebox_writeups/raw/master/images/devel/systeminfo.png" alt="systeminfo" /><figcaption aria-hidden="true">systeminfo</figcaption>
 </figure>
 <p>Ran Sherlock.ps1 to find relevant exploits, found MS15-051 to be working to give root exploit. Used binary available from <a href="https://github.com/SecWiki/windows-kernel-exploits/tree/master/MS15-051">here</a> . Which gave us the system shell.</p>
 <figure>
-<img src="https://github.com/not-duckie/hackthebox_writeups/raw/master/images/devel/proof.png" alt="proof" /><figcaption aria-hidden="true">proof</figcaption>
+<img src="https://github.com/n0tduck1e/hackthebox_writeups/raw/master/images/devel/proof.png" alt="proof" /><figcaption aria-hidden="true">proof</figcaption>
 </figure></body>
 </html>

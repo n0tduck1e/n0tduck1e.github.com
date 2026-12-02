@@ -3,11 +3,15 @@
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<meta name="description" content="quackland.tk - under construction">
-	<meta name="author" content="quackland.tk">
+	<meta name="description" content="quackland - malware research, reverse engineering, and CTF writeups">
+	<meta name="author" content="n0tduck1e">
 	<title>quackland.tk</title>
+	<link rel="alternate" type="application/rss+xml" title="quackland" href="feed.xml">
 
 	<style type="text/css">
+		html {
+			color-scheme: dark;
+		}
 		body {
 			background-color:black;
 			color:white;
@@ -30,6 +34,9 @@
 		}
 		a:hover, a:active,summary:hover {
 			color: #868686;
+		}
+		a[href^="http:"]::after, a[href^="https:"]::after {
+			content: " ^";
 		}
 		.hello {
 			position: fixed;
@@ -59,9 +66,12 @@
 			animation:fading 5s infinite
 		}
 		@keyframes fading{
-			0%{opacity:0}
+			0%{opacity:.4}
 			50%{opacity:1}
-			100%{opacity:0}
+			100%{opacity:.4}
+		}
+		@media (max-width: 600px) {
+			.hello { display: none; }
 		}
 	</style>
 </head>
@@ -77,37 +87,37 @@
 				<summary>Research</summary>
 				<table>
 					<tr>
-						<td><a href="vaccine_maldoc.html">Internet Vacine Survey Malspam</a><br>
+						<td><a href="html/vaccine_maldoc.html">Internet Vacine Survey Malspam</a><br>
 					</tr>
 					<tr>
-						<td><a href="strrat_malware.html">Strrat Malware: RAT with Malware Module</a><br>
+						<td><a href="html/strrat_malware.html">Strrat Malware: RAT with Malware Module</a><br>
 					</tr>
 					<tr>
-						<td><a href="acimbotnet.html">ACIM Golang BotNet</a><br>
+						<td><a href="html/acimbotnet.html">ACIM Golang BotNet</a><br>
 					</tr>
 					<tr>
-						<td><a href="redline_stealer.html">RedLine Malware: Stealer Written in .Net</a><br>
+						<td><a href="html/redline_stealer.html">RedLine Malware: Stealer Written in .Net</a><br>
 					</tr>
 					<tr>
-						<td><a href="peacenotwar.html">Node-IPC SupplyChain Attack By OpenSource Developer</a><br>
+						<td><a href="html/peacenotwar.html">Node-IPC SupplyChain Attack By OpenSource Developer</a><br>
 					</tr>
 					<tr>
-						<td><a href="let_me_sleep_research.html">Let Me Sleep: Overview Of Mordern Sleep Obfuscation Techniques</a><br>
+						<td><a href="html/let_me_sleep_research.html">Let Me Sleep: Overview Of Mordern Sleep Obfuscation Techniques</a><br>
 					</tr>
 					<tr>
-						<td><a href="raccoon-stealer-v2-latest-generation-raccoon-family.html">Raccoon Stealer v2: The Latest Generation of the Raccoon Family</a><br>
+						<td><a href="html/raccoon-stealer-v2-latest-generation-raccoon-family.html">Raccoon Stealer v2: The Latest Generation of the Raccoon Family</a><br>
 					</tr>
 					<tr>
-						<td><a href="security-advisory-apache-commons-text-remote-code-execution-vulnerability.html">Security Advisory: Apache Commons Text Remote Code Execution Vulnerability (CVE-2022-42889)</a><br>
+						<td><a href="html/security-advisory-apache-commons-text-remote-code-execution-vulnerability.html">Security Advisory: Apache Commons Text Remote Code Execution Vulnerability (CVE-2022-42889)</a><br>
 					</tr>
 					<tr>
-						<td><a href="technical-analysis-rhadamanthys-obfuscation-techniques.html">Technical Analysis of Rhadamanthys Obfuscation Techniques</a><br>
+						<td><a href="html/technical-analysis-rhadamanthys-obfuscation-techniques.html">Technical Analysis of Rhadamanthys Obfuscation Techniques</a><br>
 					</tr>
 					<tr>
-						<td><a href="the-harness-matters-ai-reverse-engineering.html">The harness matters: comparable quality with 33% fewer tokens</a><br>
+						<td><a href="html/the-harness-matters-ai-reverse-engineering.html">The harness matters: comparable quality with 33% fewer tokens</a><br>
 					</tr>
 					<tr>
-						<td><a href="why-reverse-engineering-agents-need-a-shared-workspace.html">Reduce repeated reverse engineering. Keep the evidence.</a><br>
+						<td><a href="html/why-reverse-engineering-agents-need-a-shared-workspace.html">Reduce repeated reverse engineering. Keep the evidence.</a><br>
 					</tr>
 					<tr>
 						<td><a href="https://www.sentinelone.com/blog/xz-utils-backdoor-threat-actor-planned-to-inject-further-vulnerabilities/">XZ Utils Backdoor | Threat Actor Planned to Inject Further Vulnerabilities (SentinelOne)</a><br>
@@ -132,43 +142,46 @@
 				<summary>Write Ups</summary>
 				<table>
 					<tr>
-						<td><a href="codefest.html">CodeFest 2021</a><br>
+						<td><a href="html/codefest.html">CodeFest 2021</a><br>
 					</tr>
 					<tr>
-						<td><a href="start_from_pwnabletw.html">Start From Pwnable.tw</a><br>
+						<td><a href="html/start_from_pwnabletw.html">Start From Pwnable.tw</a><br>
 					</tr>
 					<tr>
-						<td><a href="flag_From_Pwnable.kr.html">Flag From Pwnable.kr</a><br>
+						<td><a href="html/Orw_from_Pwnable.tw.html">Orw From Pwnable.tw</a><br>
 					</tr>
 					<tr>
-						<td><a href="bof_From_Pwnable.kr.html">Buffer Overflow from Pwnable.kr</a><br>
+						<td><a href="html/flag_From_Pwnable.kr.html">Flag From Pwnable.kr</a><br>
 					</tr>
 					<tr>
-						<td><a href="OneTwoSeven.html">OneTwoSeven Writeup From HacktheBox</a><br>
+						<td><a href="html/bof_From_Pwnable.kr.html">Buffer Overflow from Pwnable.kr</a><br>
 					</tr>
 					<tr>
-						<td><a href="BrainFuck.html">BrainFuck Writeup From HacktheBox</a><br>
+						<td><a href="html/OneTwoSeven.html">OneTwoSeven Writeup From HacktheBox</a><br>
 					</tr>
 					<tr>
-						<td><a href="Granny.html">Granny Writeup From HacktheBox</a><br>
+						<td><a href="html/BrainFuck.html">BrainFuck Writeup From HacktheBox</a><br>
 					</tr>
 					<tr>
-						<td><a href="coin1_from_pwnable.kr.html">Coin1 Writeup From Pwnable.kr</a><br>
+						<td><a href="html/Granny.html">Granny Writeup From HacktheBox</a><br>
 					</tr>
 					<tr>
-						<td><a href="Collision_From_Pwnable.kr.html">Collision WriteUp From Pwnable.kr</a><br>
+						<td><a href="html/coin1_from_pwnable.kr.html">Coin1 Writeup From Pwnable.kr</a><br>
 					</tr>
 					<tr>
-						<td><a href="Luke.html">BrainFuck Writeup From HacktheBox</a><br>
+						<td><a href="html/Collision_From_Pwnable.kr.html">Collision WriteUp From Pwnable.kr</a><br>
 					</tr>
 					<tr>
-						<td><a href="DEVEL.html">Devel Writeup From HacktheBox</a><br>
+						<td><a href="html/Luke.html">Luke Writeup From HacktheBox</a><br>
 					</tr>
 					<tr>
-						<td><a href="fd_from_Pwnable.kr.html">Fd Writeup From Pwnable.kr</a><br>
+						<td><a href="html/DEVEL.html">Devel Writeup From HacktheBox</a><br>
 					</tr>
 					<tr>
-						<td><a href="Nasta_Solutions_0-10.html">Nasta Solutions</a><br>
+						<td><a href="html/fd_from_Pwnable.kr.html">Fd Writeup From Pwnable.kr</a><br>
+					</tr>
+					<tr>
+						<td><a href="html/Nasta_Solutions_0-10.html">Nasta Solutions</a><br>
 					</tr>
 				</table>
 				</details>
@@ -180,14 +193,17 @@
 				<summary>Projects</summary>
 				<table>
 					<tr>
-						<td><a href="https://www.github.com/not-duckie">Github</a><br>
+						<td><a href="https://github.com/n0tduck1e">Github</a><br>
 					</tr>
 				</table>
 				</details>
 				</td>
 			</tr>
 			<tr>
-				<td><a href="contact.html">Contact Me</a><br>
+				<td><a href="html/resume.html">Resume</a><br>
+			</tr>
+			<tr>
+				<td><a href="html/contact.html">Contact Me</a><br>
 			</tr>
 		</table>
 	</div>

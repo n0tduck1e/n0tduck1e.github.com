@@ -3,14 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="author" content="Sarthak Misraa">
+<meta name="description" content="quackland - malware research, reverse engineering, and CTF writeups">
+<meta name="author" content="n0tduck1e">
 <title>The harness matters: comparable quality with 33% fewer tokens</title>
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="styles/dracula.css">
-<script src="js/highlight.pack.js"></script>
+<link rel="alternate" type="application/rss+xml" title="quackland" href="../feed.xml">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../styles/dracula.css">
+<script src="../js/highlight.pack.js"></script>
 </head>
 <body>
-<p><a href="index.html">Home</a></p>
+<p><a href="../index.html">Home</a></p>
 <h1>The harness matters: comparable quality with 33% fewer tokens</h1>
 <p>By duckie | Reverser Space</p>
 <p>Originally published at <a href="https://reverser.space/blog/the-harness-matters-ai-reverse-engineering/">Reverser Space</a>.</p>
@@ -19,7 +21,7 @@
 <p>The question was simple: <strong>how much does the harness matter when the model stays the same?</strong></p>
 <p>Across 130 completed runs, the same model produced comparable-quality answers with <strong>33% fewer reported tokens and 35% fewer analysis calls</strong>.</p>
 <figure>
-<img alt="Benchmark summary: the same model produced comparable-quality answers with Reverser Space while using 33% fewer reported tokens and 35% fewer analysis calls across 130 completed runs." loading="lazy" src="images/collected/130952a884c2dc32.webp" style="max-width:100%;height:auto"/>
+<img alt="Benchmark summary: the same model produced comparable-quality answers with Reverser Space while using 33% fewer reported tokens and 35% fewer analysis calls across 130 completed runs." loading="lazy" src="../images/collected/130952a884c2dc32.webp" style="max-width:100%;height:auto"/>
 <figcaption>The same model maintained comparable answer quality with less analysis work. The comparison held the benchmark tasks, binaries, response format, and hard call limit constant.</figcaption>
 </figure><h2>AI agents need their IDA moment</h2>
 <p><a href="https://hex-rays.com/ida-pro">IDA Pro</a> and <a href="https://ghidra-sre.org/">Ghidra</a> changed reverse engineering for humans. Researchers could explore functions, strings, references, graphs, and decompiled code in one connected environment instead of tracking raw output across terminals.</p>
@@ -111,7 +113,7 @@
 </div>
 <p>ZIP | 4.8 MB | 130 completed runs | SHA-256: <code>2ae9916b08d18348c54c3c5b1d5af2534868b39486866d7597d51b7c9a62d7c9</code></p><figure>
 <div>
-<img alt="Paired bars comparing AgentRE MCP with Reverser Space: 346,372 versus 232,316 reported tokens per run; 10.15 versus 6.62 analysis calls; and 0.4195 versus 0.4399 official raw score." loading="lazy" src="images/collected/63382e292a9500e7.svg" style="max-width:100%;height:auto"/>
+<img alt="Paired bars comparing AgentRE MCP with Reverser Space: 346,372 versus 232,316 reported tokens per run; 10.15 versus 6.62 analysis calls; and 0.4195 versus 0.4399 official raw score." loading="lazy" src="../images/collected/63382e292a9500e7.svg" style="max-width:100%;height:auto"/>
 </div>
 <figcaption>Reverser Space reduced the measured analysis work while retaining a similar observed raw score.</figcaption>
 </figure><table>
@@ -169,7 +171,7 @@
 <p>Reverser Space saved <strong>7,413,658 reported tokens</strong> and used fewer tokens in 12 of 13 task-level aggregates. Level 9 was the only exception.</p>
 <figure>
 <div>
-<img alt="Reported token use by task with AgentRE MCP set to 100%. Reverser Space ranges from 52% to 84% on 12 tasks and reaches 236% on Level 9, the only exception." loading="lazy" src="images/collected/12939b713e58793b.svg" style="max-width:100%;height:auto"/>
+<img alt="Reported token use by task with AgentRE MCP set to 100%. Reverser Space ranges from 52% to 84% on 12 tasks and reaches 236% on Level 9, the only exception." loading="lazy" src="../images/collected/12939b713e58793b.svg" style="max-width:100%;height:auto"/>
 </div>
 <figcaption>Task-level reported-token ratios. Values below 100% favor Reverser Space; Level 9 is the single outlier.</figcaption>
 </figure><p>Level 9 was different from the rest: a small, 15.8 KB dynamically linked shared object rather than a large, statically linked executable. AgentRE's raw tools handled that compact, symbol-rich binary efficiently, while Reverser Space first looked for <code>main</code> before falling back to exports and targeted decompilation. The outlier points to a useful optimization: route shared objects directly through an export-first workflow.</p>
@@ -178,7 +180,7 @@
 <p>Within this benchmark, Reverser Space did not trade meaningful measured answer quality for efficiency. It produced the same kind of constrained analysis with <strong>35% fewer analysis calls and 33% fewer reported tokens</strong>. It also passed the predeclared noninferiority test: the lower confidence bound for the score difference remained above the -0.02 margin.</p>
 <figure>
 <div>
-<img alt="Bootstrap confidence intervals: the official score difference is plus 0.0205 with a 95% interval from minus 0.0182 to plus 0.0596; the reported-token ratio is 0.6707 with a 95% interval from 0.5983 to 0.7732." loading="lazy" src="images/collected/e3a7ddd7e0122080.svg" style="max-width:100%;height:auto"/>
+<img alt="Bootstrap confidence intervals: the official score difference is plus 0.0205 with a 95% interval from minus 0.0182 to plus 0.0596; the reported-token ratio is 0.6707 with a 95% interval from 0.5983 to 0.7732." loading="lazy" src="../images/collected/e3a7ddd7e0122080.svg" style="max-width:100%;height:auto"/>
 </div>
 <figcaption>The score interval includes zero but clears the predeclared noninferiority margin. The reported-token interval remains below the no-reduction line.</figcaption>
 </figure><p>Fewer reported tokens can reduce model-usage costs. Actual savings depend on pricing, caching, and infrastructure. This experiment measured reported tokens and analysis calls; it did not measure invoices, analyst hours, or investigation turnaround.</p>

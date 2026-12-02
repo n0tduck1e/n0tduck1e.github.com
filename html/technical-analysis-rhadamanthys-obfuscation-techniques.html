@@ -3,14 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="author" content="Sarthak Misraa">
+<meta name="description" content="quackland - malware research, reverse engineering, and CTF writeups">
+<meta name="author" content="n0tduck1e">
 <title>Technical Analysis of Rhadamanthys Obfuscation Techniques</title>
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="styles/dracula.css">
-<script src="js/highlight.pack.js"></script>
+<link rel="alternate" type="application/rss+xml" title="quackland" href="../feed.xml">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../styles/dracula.css">
+<script src="../js/highlight.pack.js"></script>
 </head>
 <body>
-<p><a href="index.html">Home</a></p>
+<p><a href="../index.html">Home</a></p>
 <h1>Technical Analysis of Rhadamanthys Obfuscation Techniques</h1>
 <p>Security Research Technical Analysis of Rhadamanthys Obfuscation Techniques NIKOLAOS PANTAZOPOULOS, SARTHAK MISRAA February 21, 2023 - 8 min read</p>
 <p>Originally published at <a href="https://www.zscaler.com/blogs/security-research/technical-analysis-rhadamanthys-obfuscation-techniques">Zscaler</a>.</p>
@@ -71,7 +73,7 @@ struct module_info
   unsigned char module_loader_shellcode[];
   unsigned char module[module_size];
 };</code></pre><p>Lastly, Rhadamanthys executes the main module's shellcode loader, which derives an AES key from the public key along with the salt value of the configuration structure and decrypts the last layer of the main module. The decrypted output is then decompressed with the LZSS algortihm.</p><p><em>NOTE: The expected decrypted output should start with the string '!HADES'</em></p><p>It should be noted that despite using a secure encryption algorithm to safeguard the network communications, the procedure that Rhadamanthys uses to generate the Elliptic Curve keys suffers from a serious bug. </p><p>Upon execution, it calls the C function <em>time</em> to get the current epoch time of the compromised machine followed by a call to the <em>srand</em> function with the epoch time as a seed. Finally, it generates the secret scalar value by calling the C function <em>rand</em>.</p><p>As a result, we can brute-force the generated keys if we have a network capture of the first request to the server, which contains both the public key and the epoch time.</p>
-</div><div><h2>Zscaler Sandbox Detection</h2><p><img alt="Figure 1: Zscaler sandbox detection" loading="lazy" src="images/collected/9215c7fb82deb1c1.webp" style="max-width:100%;height:auto"/><br/>Figure 1: Zscaler sandbox detection<br/><br/> In addition to sandbox detections, Zscaler's multilayered cloud security platform detects indicators related to Rhadamanthys at various levels with the following threat names:</p><ul><li><a href="https://threatlibrary.zscaler.com/threats/ce9156e7-af2a-43e7-b1df-ff85d7b41b66"><strong><u>WIN32.PWS.Rhadamanthys</u></strong></a></li></ul>
+</div><div><h2>Zscaler Sandbox Detection</h2><p><img alt="Figure 1: Zscaler sandbox detection" loading="lazy" src="../images/collected/9215c7fb82deb1c1.webp" style="max-width:100%;height:auto"/><br/>Figure 1: Zscaler sandbox detection<br/><br/> In addition to sandbox detections, Zscaler's multilayered cloud security platform detects indicators related to Rhadamanthys at various levels with the following threat names:</p><ul><li><a href="https://threatlibrary.zscaler.com/threats/ce9156e7-af2a-43e7-b1df-ff85d7b41b66"><strong><u>WIN32.PWS.Rhadamanthys</u></strong></a></li></ul>
 </div><div><h2>Indicators Of Compromise (IOCs)</h2><h3>Host Indicators</h3><div><table><tbody><tr><td><strong>SHA256 Hash</strong></td><td><strong>Description</strong></td></tr><tr><td>3300206b9867c6d9515ad09191e7bf793ad1b42d688b2dbd73ce8d900477392e</td><td>Rhadamanthys Loader</td></tr><tr><td>aebb1578371dbf62e37c8202d0a3b1e0ecbce8dd8ca3065ab26946e8449d60ae</td><td>Rhadamanthys Loader</td></tr><tr><td>9917b5f66784e134129291999ae0d33dcd80930a0a70a4fbada1a3b70a53ba91</td><td>Rhadamanthys Loader</td></tr></tbody></table></div><h3><br/>Network Indicators</h3><div><table><tbody><tr><td><strong>IOC</strong></td><td><strong>Description</strong></td></tr><tr><td>hxxp://45[.]66.151.81/blob/xxx.png</td><td>Command-and-Control server</td></tr><tr><td>hxxp://141[.]98.82.254/blob/is4mlw.suqp</td><td>Command-and-Control server</td></tr><tr><td>hxxp://85[.]208.136.26/blob/vpuu9i.7b4x</td><td>Command-and-Control server</td></tr></tbody></table></div>
 </div><div><div><p><span>Disclaimer: This blog post has been created by Zscaler for informational purposes only and is provided "as is" without any guarantees of accuracy, completeness or reliability. Zscaler assumes no responsibility for any errors or omissions or for any actions taken based on the information provided. Any third-party websites or resources linked in this blog post are provided for convenience only, and Zscaler is not responsible for their content or practices. All content is subject to change without notice. By accessing this blog, you agree to these terms and acknowledge your sole responsibility to verify and use the information as appropriate for your needs.</span></p>
 </div></div>

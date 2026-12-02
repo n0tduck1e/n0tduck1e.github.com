@@ -1,66 +1,22 @@
 <html>
 	<head>
 	<meta charset="UTF-8">
-	<meta name="description" content="quackland.tk - under construction">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="description" content="quackland - malware research, reverse engineering, and CTF writeups">
+	<link rel="alternate" type="application/rss+xml" title="quackland" href="../feed.xml">
 	<link rel="stylesheet" href="/style.css">
-	<meta name="author" content="quackland.tk">
+	<meta name="author" content="n0tduck1e">
 	<link rel="stylesheet" href="/styles/dracula.css">
-	<script src="js/highlight.pack.js"></script>
+	<script src="../js/highlight.pack.js"></script>
 	<script>hljs.highlightAll();</script>
-	<title>quackland.kr</title>
-</head>
-<body>
-<html>
-<head>
-<meta charset="UTF-8">
-<meta name="description" content="quackland.tk - under construction">
-<meta name="author" content="quackland.tk">
-<link rel="stylesheet" href="/styles/dracula.css">
-<script src="/js/highlight.pack.js"></script>
-<script>hljs.highlightAll();</script>
-<title>
-quackland.kr
-</title>
-<style type="text/css">
-        body {
-            background-color:black;
-            color:white;
-            font-family:hack;
-            padding-left: 137px;
-            padding-right: 137px;
-        }
-        h1 {
-            font-size: 40px;
-            color:#81cc4b;
-            text-align: center;
-        }
-        h2 {
-            font-size: 30px;
-            color:#81cc4b;
-        }
-        a { color: white; }
-        .hello {
-            position: fixed;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-        }
-        .fading {
-            animation:fading 7s infinite
-        }
-        @keyframes fading{
-            0%{opacity:0}
-            50%{opacity:1}
-            100%{opacity:0}
-        }
-    </style>
+	<title>WriteUp for CodeFest</title>
 </head>
 <body>
 <h1 id="writeup-for-codefest">WriteUp for CodeFest</h1>
 <p>These will include the challenges I was able to do in the last 2 hours of the 24 hour ctf @ CodeFest 2021. I was able to solve the entire pwn category which was easy and beginner friendly and one forensics challenge which was very practical and straight-forward.</p>
 <h1 id="pwn-category">Pwn Category</h1>
 <h2 id="c-is-hard">C is Hard</h2>
-<h4 id="download-files-from-here"><a href="https://github.com/not-duckie/RandomPwn/tree/master/ctf21/C_is_hard">Download files from here</a></h4>
+<h4 id="download-files-from-here"><a href="https://github.com/n0tduck1e/RandomPwn/tree/master/ctf21/C_is_hard">Download files from here</a></h4>
 <p>This was the first challenge which has stack overflow vulnerability and the goal was to overflow the buf and call a hidden function called print_flag.</p>
 <p>Let’s start by analyzing the function in radare2.</p>
 <pre class="auto"><code>r2 -R&#39;stdin=input.txt&#39; ./source_fixed.</code></pre>
@@ -85,7 +41,7 @@ quackland.kr
 <span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>p.interactive()</span></code></pre></div>
 <p>and we get our first flag as:- codefest{overflowing_stacks_for_flags_and_fun_768999766}</p>
 <h2 id="take-me-to-cafe">Take Me to Cafe</h2>
-<h4 id="download-files-from-here-1"><a href="https://github.com/not-duckie/RandomPwn/tree/master/ctf21/take_me_to_cafe">Download files from here</a></h4>
+<h4 id="download-files-from-here-1"><a href="https://github.com/n0tduck1e/RandomPwn/tree/master/ctf21/take_me_to_cafe">Download files from here</a></h4>
 <p>This challenge is format string vulnerability in which we will have to overwrite a variable to value 0xcafe in order to get the flag and then finally go to the pawry(hidden joke in challenge :P).</p>
 <p>start by analyzing the function:-</p>
 <div class="sourceCode" id="cb3"><pre class="perl"><code class="perl"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>r2 <span class="ot">-R&#39;</span><span class="ss">stdin=input.txt</span><span class="ot">&#39;</span> .<span class="ot">/format</span></span></code></pre></div>
@@ -139,7 +95,7 @@ quackland.kr
 <span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>p.interactive()</span></code></pre></div>
 <h1 id="forensics">Forensics</h1>
 <h2 id="anime-is-love-3">Anime is Love &lt;3</h2>
-<h4 id="download-files-from-here-2"><a href="https://github.com/not-duckie/RandomPwn/tree/master/ctf21/animeIsLove">Download files from here</a></h4>
+<h4 id="download-files-from-here-2"><a href="https://github.com/n0tduck1e/RandomPwn/tree/master/ctf21/animeIsLove">Download files from here</a></h4>
 <p>This was a good forensics challenge that required a little bit of manual work. I liked it alot. The challenge starts with the given prompt.</p>
 <p><img src="https://i.imgur.com/GjtltNN.png" /></p>
 <p>So start by analyzing the hexdump of the image and find that there is flag.txt at the end of the image.</p>
@@ -163,5 +119,4 @@ quackland.kr
 <p>The password is naruto and we get the flag.</p>
 codefest{y0u_4r3_g00d_4t_m4g1c_byt35}
 </body>
-</html></body>
 </html>

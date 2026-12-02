@@ -27,13 +27,15 @@ def page(path, title, body, company=None):
     if company:
         nav.append((BASE / company / 'index.html', COMPANIES[company]))
     links = ' | '.join(f'<a href="{rel(p, path)}">{label}</a>' for p, label in nav)
+    footer = links + ' | <a href="#top">^ top</a>'
     output = f'''<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="author" content="Sarthak Misraa">
-<title>{html.escape(title)} | Duckie</title>
+<meta name="author" content="n0tduck1e">
+<title>{html.escape(title)} | n0tduck1e</title>
+<link rel="alternate" type="application/rss+xml" title="quackland" href="{rel(ROOT / 'feed.xml', path)}">
 <link rel="stylesheet" href="{rel(ROOT / 'style.css', path)}">
 <link rel="stylesheet" href="{rel(BASE / 'vulns.css', path)}">
 <link rel="stylesheet" href="{rel(ROOT / 'styles/dracula.css', path)}">
@@ -42,7 +44,7 @@ def page(path, title, body, company=None):
 <body>
 <nav aria-label="Breadcrumb">{links}</nav>
 <main>{body}</main>
-<footer>{links}</footer>
+<footer>{footer}</footer>
 <script>window.addEventListener('DOMContentLoaded', function () {{ if (window.hljs) hljs.highlightAll(); }});</script>
 </body>
 </html>
@@ -99,11 +101,11 @@ for company, name in COMPANIES.items():
             continue
         item = f'<li><a href="{rel(outputs[source.resolve()], path)}">{html.escape(titles[source])}</a></li>'
         report_links.append(item)
-    body = f'<h1>{name}</h1><p>Vulnerability research by Sarthak Misraa. Each report describes its testing scope, prerequisites, and limitations.</p>'
+    body = f'<h1>{name}</h1><p>Vulnerability research by n0tduck1e. Each report describes its testing scope, prerequisites, and limitations.</p>'
     body += '<h2>Writeups</h2><ul>' + '\n'.join(report_links) + '</ul>'
     page(path, name + ' vulnerability research', body)
 
-body = '<h1>Vulnerability Research</h1><p>Writeups by Sarthak Misraa, grouped by company. Confirmation and deployment limits are documented in each report.</p><ul>'
+body = '<h1>Vulnerability Research</h1><p>Writeups by n0tduck1e, grouped by company. Confirmation and deployment limits are documented in each report.</p><ul>'
 for company, name in COMPANIES.items():
     body += f'<li><a href="{company}/index.html">{name}</a></li>'
 body += '</ul>'

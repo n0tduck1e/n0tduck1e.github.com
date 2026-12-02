@@ -4,7 +4,7 @@
 
 Field | Value
 ---   | ---
-Name  | Sarthak Misraa
+Name  | n0tduck1e
 Org   | Reverser Space
 Email | duckie@reverser.space
 

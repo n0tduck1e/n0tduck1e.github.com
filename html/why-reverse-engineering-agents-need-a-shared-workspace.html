@@ -3,14 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="author" content="Sarthak Misraa">
+<meta name="description" content="quackland - malware research, reverse engineering, and CTF writeups">
+<meta name="author" content="n0tduck1e">
 <title>Reduce repeated reverse engineering. Keep the evidence.</title>
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="styles/dracula.css">
-<script src="js/highlight.pack.js"></script>
+<link rel="alternate" type="application/rss+xml" title="quackland" href="../feed.xml">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../styles/dracula.css">
+<script src="../js/highlight.pack.js"></script>
 </head>
 <body>
-<p><a href="index.html">Home</a></p>
+<p><a href="../index.html">Home</a></p>
 <h1>Reduce repeated reverse engineering. Keep the evidence.</h1>
 <p>By duckie | Reverser Space</p>
 <p>Originally published at <a href="https://reverser.space/blog/why-reverse-engineering-agents-need-a-shared-workspace/">Reverser Space</a>.</p>
@@ -26,7 +28,7 @@
 <p>We can get straight to the question: "Have I missed a check here?" The notes don't have to be a finished report. They can include what I've ruled out and what I still don't understand.</p>
 <p>The dnsmasq example below shows the function list, disassembly, decompiled code, and cross-references from an extracted OpenWrt binary. These views let a reviewer inspect the code behind an investigation.</p>
 <figure>
-<a href="https://reverser.space/assets/img/supply-chain/2026-10-29/23-dnsmasq-ghidra-session.webp"><img alt="dnsmasq functions, disassembly, decompiled code, and cross-references from OpenWrt firmware." loading="lazy" src="images/collected/d550f5746d06ab8a.webp" style="max-width:100%;height:auto"/></a>
+<a href="https://reverser.space/assets/img/supply-chain/2026-10-29/23-dnsmasq-ghidra-session.webp"><img alt="dnsmasq functions, disassembly, decompiled code, and cross-references from OpenWrt firmware." loading="lazy" src="../images/collected/d550f5746d06ab8a.webp" style="max-width:100%;height:auto"/></a>
 <figcaption>Static analysis of dnsmasq from the OpenWrt firmware. Select the screenshot to view it full size.</figcaption>
 </figure><h2>Delegate routine analysis without tying up your laptop</h2>
 <p>The other thing I want is fairly mundane: to close my laptop while the work carries on.</p>
@@ -36,7 +38,7 @@
 <p>It also gives other people somewhere to launch their own agents. One person can trace a service's request handling while another examines a related binary or tries a different explanation. Independent jobs can run alongside each other. If one step needs the previous step's answer, extra machines won't change that.</p>
 <p>I still want limits on how much a run can spend and what it's allowed to change. Some jobs should stop and ask for a review. Leaving something running overnight shouldn't mean giving it permission to do anything it wants.</p>
 <figure>
-<a href="https://reverser.space/assets/img/supply-chain/2026-10-29/09-workspace.webp"><img alt="Saved OpenWrt AI investigation showing service observations and follow-up questions." loading="lazy" src="images/collected/c0b7fe37a058ee5b.webp" style="max-width:100%;height:auto"/></a>
+<a href="https://reverser.space/assets/img/supply-chain/2026-10-29/09-workspace.webp"><img alt="Saved OpenWrt AI investigation showing service observations and follow-up questions." loading="lazy" src="../images/collected/c0b7fe37a058ee5b.webp" style="max-width:100%;height:auto"/></a>
 <figcaption>The saved firmware investigation keeps observations and follow-up questions available while its environment is stopped. Select the screenshot to view it full size.</figcaption>
 </figure><h2>Keep corrections and evidence ready for the next analyst</h2>
 <p>In Reverser Space, the shared URL opens the investigation rather than an exported copy. If I add an explanation to the notes while you're reading, the update stays in the same session. Analysis changes and agent activity are kept there too. I don't have to send another file or ask you to open a newer version.</p>
@@ -47,7 +49,7 @@
 <p>I am building Reverser Space for device manufacturers whose firmware engineers also handle security. Our agents use our own world models to investigate zero-days and runtime backdoors, with findings engineers can inspect. Component inventories, SBOM checks, advisory matches, and version changes give that investigation context. Analysis, findings, and run history stay with the shared session.</p>
 <p>An agent can trace references and annotate functions while an analyst checks a suspected behavior. When another researcher joins, the names, comments, and notes are already there. They can see which paths were checked and what remains unresolved. The agent still needs limits on its permissions and spending.</p>
 <figure>
-<a href="https://reverser.space/assets/img/supply-chain/2026-10-29/15-research-report-reader.webp"><img alt="Saved dnsmasq advisory triage report marked Draft and Not verified." loading="lazy" src="images/collected/78d75707b42f5b25.webp" style="max-width:100%;height:auto"/></a>
+<a href="https://reverser.space/assets/img/supply-chain/2026-10-29/15-research-report-reader.webp"><img alt="Saved dnsmasq advisory triage report marked Draft and Not verified." loading="lazy" src="../images/collected/78d75707b42f5b25.webp" style="max-width:100%;height:auto"/></a>
 <figcaption>The saved dnsmasq report keeps advisory questions and follow-up work together. <strong>Draft / Not verified.</strong> Patch status, configuration, and exploitability still need validation. Select the screenshot to view it full size.</figcaption>
 </figure><p>If you're working with one agent on your own machine, integrations such as <a href="https://github.com/LaurieWired/GhidraMCP">GhidraMCP</a> or <a href="https://docs.binary.ninja/guide/mcp.html">Binary Ninja's MCP servers</a> may be all you need. I'm building for the point where you want to leave several jobs running, bring other people in, and not spend the next morning explaining what happened in each chat.</p>
 <p>For that firmware release, I'd want to come back to the paths we've checked, the access checks we've found, and the questions still open. If another researcher has time to help, I can send them the link. They can see the work so far and, with editor access, pick up a thread themselves.</p>

@@ -1,37 +1,68 @@
-body {
-	background-color:black;
-	color:white;
-	font-family:hack;
-	padding-left: 137px;
-	padding-right: 137px;
+/* quackland: black background, white text, green headings, monospace. */
+
+html {
+	color-scheme: dark;
 }
+
+body {
+	background-color: black;
+	color: white;
+	font-family: "Hack", monospace;
+	line-height: 1.6;
+	max-width: 950px;
+	margin: 0 auto;
+	padding: 24px clamp(16px, 6vw, 137px);
+}
+
 table, th, td {
-	border: 0.01px solid white;
+	border: 1px solid #333;
 	border-collapse: collapse;
 }
+th, td {
+	padding: 8px 12px;
+}
+
+p, li, th, td {
+	overflow-wrap: anywhere;
+}
+
+pre {
+	overflow-x: auto;
+	max-width: 100%;
+	padding: 16px;
+	border: 1px solid #444;
+}
+pre code {
+	white-space: pre;
+}
+
+img {
+	max-width: 100%;
+	height: auto;
+}
+
 figure {
-	text-align: center;
-}
-figure img {
-	vertical-align: center;
-}
-figure figcaption {
 	text-align: center;
 }
 figcaption {
 	font-size: 10px;
-	color:#81cc4b;
+	color: #81cc4b;
 	text-align: center;
 }
 
 h1 {
 	font-size: 40px;
-	color:#81cc4b;
+	color: #81cc4b;
 	text-align: center;
 }
 h2 {
 	font-size: 30px;
-	color:#81cc4b;
+	color: #81cc4b;
 }
-a { color: white; }
 
+a {
+	color: white;
+}
+a[href^="http:"]::after, a[href^="https:"]::after {
+	content: " ^";
+}

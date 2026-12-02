@@ -1,24 +1,26 @@
 <html>
 	<head>
 	<meta charset="UTF-8">
-	<meta name="description" content="quackland.tk - under construction">
-	<meta name="author" content="quackland.tk">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="description" content="quackland - malware research, reverse engineering, and CTF writeups">
+	<meta name="author" content="n0tduck1e">
+	<link rel="alternate" type="application/rss+xml" title="quackland" href="../feed.xml">
 	<link rel="stylesheet" href="/style.css">
 	<link rel="stylesheet" href="/styles/dracula.css">
-	<script src="js/highlight.pack.js"></script>
+	<script src="../js/highlight.pack.js"></script>
 	<script>hljs.highlightAll();</script>
-	<title>quackland.kr</title>
+	<title>Node-IPC developers deploys Supply Chain Attack</title>
 	</head>
 	<body><h1 id="node-ipc-developers-deploys-supply-chain-attack">Node-IPC developers deploys Supply Chain Attack</h1>
 <p>Brandon Charles Miller aka <code>RIAEvangelist</code> author of <a href="https://github.com/RIAEvangelist/node-ipc">node-ipc</a> which a dependency in popular open source projects such as <a href="https://vuejs.org/">vue js</a>, <a href="https://www.npmjs.com/package/@playlyfe/gql">gql</a>, <a href="https://www.npmjs.com/browse/depended/node-ipc">etc.</a> deployed a malware that deletes all the files present on the machine if machine is found to be using a Russian or Belarus IP.</p>
 <p>This supply chain attack was deployed in order to show support for Ukraine by (American citizen) Brandon Charles Miller. As expected the open source community backlashes at the author for such a reckless and dick move.</p>
 <h2 id="affected">Affected</h2>
-<p><img src="images/american_ngo.png" /></p>
+<p><img src="../images/american_ngo.png" /></p>
 <h2 id="analysis-of-the-malware">Analysis of the Malware</h2>
 <p>The supply chain attack that occurred is assigned <a href="https://nvd.nist.gov/vuln/detail/CVE-2022-23812">CVE-2022-23812</a> and the vulnerable versions i.e. <code>10.1.1</code> and <code>10.1.2</code> are removed from GitHub as well as NPM website.</p>
 <p>More specifically commits from <code>847047cf7f81ab08352038b2204f0e7633449580</code> to <code>6e344066a0464814a27fbd7ca8422f473956a803</code> contains the traces of malware that is used to delete files on the machine.</p>
 <p>The file called <a href="https://github.com/RIAEvangelist/node-ipc/blob/847047cf7f81ab08352038b2204f0e7633449580/dao/ssl-geospec.js">geospec.js</a> contains the obfuscated snippet of the JS malware.</p>
-<p><img src="images/obfuscated_js.png" /></p>
+<p><img src="../images/obfuscated_js.png" /></p>
 <p>Prettifying it.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode js"><code class="sourceCode javascript"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> u <span class="im">from</span> <span class="st">&quot;path&quot;</span><span class="op">;</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> a <span class="im">from</span> <span class="st">&quot;fs&quot;</span><span class="op">;</span></span>
@@ -199,8 +201,8 @@
 <ul>
 <li>https://github.com/RIAEvangelist/node-ipc/issues/233</li>
 </ul>
-<p><img src="images/evidence_1.png" /></p>
-<p><img src="images/evidence_2.png" /></p>
+<p><img src="../images/evidence_1.png" /></p>
+<p><img src="../images/evidence_2.png" /></p>
 <h2 id="links">Links</h2>
 <ul>
 <li>https://github.com/RIAEvangelist/node-ipc/blob/847047cf7f81ab08352038b2204f0e7633449580/dao/ssl-geospec.js</li>

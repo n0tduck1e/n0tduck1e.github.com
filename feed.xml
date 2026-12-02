@@ -5,244 +5,244 @@
 <link>https://n0tduck1e.github.io/</link>
 <description>quackland - malware research, reverse engineering, and CTF writeups</description>
 <item>
-<title>InRouter3XX V3.5.117 -- Predictable Session Tokens (Auth Bypass, Zero Credentials)</title>
-<link>https://n0tduck1e.github.io/vulns/inhand-networks/REPORT-AUTHBYPASS.html</link>
-<guid>https://n0tduck1e.github.io/vulns/inhand-networks/REPORT-AUTHBYPASS.html</guid>
-<pubDate>Wed, 02 Dec 2026 09:10:43 +0530</pubDate>
-</item>
-<item>
-<title>InRouter3XX V3.5.117 -- Authenticated Root RCE (fully remote)</title>
-<link>https://n0tduck1e.github.io/vulns/inhand-networks/REPORT-RCE.html</link>
-<guid>https://n0tduck1e.github.io/vulns/inhand-networks/REPORT-RCE.html</guid>
-<pubDate>Wed, 02 Dec 2026 09:10:43 +0530</pubDate>
-</item>
-<item>
-<title>Authenticated Command Injection in Radio Antenna Configuration</title>
-<link>https://n0tduck1e.github.io/vulns/milesight/all_reports/security-disclosure-antenna-cfg-command-injection.html</link>
-<guid>https://n0tduck1e.github.io/vulns/milesight/all_reports/security-disclosure-antenna-cfg-command-injection.html</guid>
-<pubDate>Wed, 02 Dec 2026 09:10:43 +0530</pubDate>
-</item>
-<item>
-<title>Authenticated Command Injection in Basic Station URI Synchronization</title>
-<link>https://n0tduck1e.github.io/vulns/milesight/all_reports/security-disclosure-basicstation-uri-command-injection.html</link>
-<guid>https://n0tduck1e.github.io/vulns/milesight/all_reports/security-disclosure-basicstation-uri-command-injection.html</guid>
-<pubDate>Wed, 02 Dec 2026 09:10:43 +0530</pubDate>
-</item>
-<item>
-<title>Configuration-Dependent Unauthenticated Root RCE through the Setup Wizard</title>
-<link>https://n0tduck1e.github.io/vulns/milesight/all_reports/security-disclosure-guide-wizard-rce.html</link>
-<guid>https://n0tduck1e.github.io/vulns/milesight/all_reports/security-disclosure-guide-wizard-rce.html</guid>
-<pubDate>Wed, 02 Dec 2026 09:10:43 +0530</pubDate>
-</item>
-<item>
-<title>Pre-Authentication Command Injection in miner.gen_txn</title>
-<link>https://n0tduck1e.github.io/vulns/milesight/all_reports/security-disclosure-miner-gen-txn-command-injection.html</link>
-<guid>https://n0tduck1e.github.io/vulns/milesight/all_reports/security-disclosure-miner-gen-txn-command-injection.html</guid>
-<pubDate>Wed, 02 Dec 2026 09:10:43 +0530</pubDate>
-</item>
-<item>
-<title>Unauthenticated Modbus-TCP Stack Overflow in modbus_slave</title>
-<link>https://n0tduck1e.github.io/vulns/milesight/all_reports/security-disclosure-modbus-slave-hexoverflow.html</link>
-<guid>https://n0tduck1e.github.io/vulns/milesight/all_reports/security-disclosure-modbus-slave-hexoverflow.html</guid>
-<pubDate>Wed, 02 Dec 2026 09:10:43 +0530</pubDate>
-</item>
-<item>
-<title>Unauthenticated Root Command Injection through MQTT Notifications</title>
-<link>https://n0tduck1e.github.io/vulns/milesight/all_reports/security-disclosure-mqtt-eventcore-command-injection.html</link>
-<guid>https://n0tduck1e.github.io/vulns/milesight/all_reports/security-disclosure-mqtt-eventcore-command-injection.html</guid>
-<pubDate>Wed, 02 Dec 2026 09:10:43 +0530</pubDate>
-</item>
-<item>
-<title>Default Administrator Credentials in Node-RED</title>
-<link>https://n0tduck1e.github.io/vulns/milesight/all_reports/security-disclosure-nodered-factory-credential-rce.html</link>
-<guid>https://n0tduck1e.github.io/vulns/milesight/all_reports/security-disclosure-nodered-factory-credential-rce.html</guid>
-<pubDate>Wed, 02 Dec 2026 09:10:43 +0530</pubDate>
-</item>
-<item>
-<title>Authenticated Command Injection in Node-RED Credential Synchronization</title>
-<link>https://n0tduck1e.github.io/vulns/milesight/all_reports/security-disclosure-nodered-security-command-injection.html</link>
-<guid>https://n0tduck1e.github.io/vulns/milesight/all_reports/security-disclosure-nodered-security-command-injection.html</guid>
-<pubDate>Wed, 02 Dec 2026 09:10:43 +0530</pubDate>
-</item>
-<item>
-<title>Authenticated Command Injection in Smart-Office Configuration</title>
-<link>https://n0tduck1e.github.io/vulns/milesight/all_reports/security-disclosure-smartoffice-url-command-injection.html</link>
-<guid>https://n0tduck1e.github.io/vulns/milesight/all_reports/security-disclosure-smartoffice-url-command-injection.html</guid>
-<pubDate>Wed, 02 Dec 2026 09:10:43 +0530</pubDate>
-</item>
-<item>
-<title>Unauthenticated Remote Denial of Service in eventcore via Zero-Length MQTT Message (NULL Dereference)</title>
-<link>https://n0tduck1e.github.io/vulns/milesight/security-disclosure-eventcore-zero-length-dos.html</link>
-<guid>https://n0tduck1e.github.io/vulns/milesight/security-disclosure-eventcore-zero-length-dos.html</guid>
-<pubDate>Wed, 02 Dec 2026 09:10:43 +0530</pubDate>
-</item>
-<item>
-<title>Unauthenticated Stack Buffer Overflow in modbus_slave via Modbus-TCP Write Requests (Hex-Expansion Overflow)</title>
-<link>https://n0tduck1e.github.io/vulns/milesight/security-disclosure-modbus-slave-hexoverflow.html</link>
-<guid>https://n0tduck1e.github.io/vulns/milesight/security-disclosure-modbus-slave-hexoverflow.html</guid>
-<pubDate>Wed, 02 Dec 2026 09:10:43 +0530</pubDate>
-</item>
-<item>
-<title>Embedded MQTT CA Private Key Permits Unauthorized Broker Access</title>
-<link>https://n0tduck1e.github.io/vulns/milesight/security-disclosure-mqtt-ca-key.html</link>
-<guid>https://n0tduck1e.github.io/vulns/milesight/security-disclosure-mqtt-ca-key.html</guid>
-<pubDate>Wed, 02 Dec 2026 09:10:43 +0530</pubDate>
+<title>Reduce repeated reverse engineering. Keep the evidence.</title>
+<link>https://n0tduck1e.github.io/html/why-reverse-engineering-agents-need-a-shared-workspace.html</link>
+<guid>https://n0tduck1e.github.io/html/why-reverse-engineering-agents-need-a-shared-workspace.html</guid>
+<pubDate>Mon, 09 Nov 2026 00:00:00 +0530</pubDate>
 </item>
 <item>
 <title>Unauthenticated Zoho criteria injection exposes vehicle CRM records</title>
 <link>https://n0tduck1e.github.io/vulns/tafe/vid_number_leak_pii/report.html</link>
 <guid>https://n0tduck1e.github.io/vulns/tafe/vid_number_leak_pii/report.html</guid>
-<pubDate>Wed, 02 Dec 2026 09:10:43 +0530</pubDate>
+<pubDate>Sun, 01 Nov 2026 00:00:00 +0530</pubDate>
 </item>
 <item>
-<title>Raccoon Stealer v2: The Latest Generation of the Raccoon Family</title>
-<link>https://n0tduck1e.github.io/html/raccoon-stealer-v2-latest-generation-raccoon-family.html</link>
-<guid>https://n0tduck1e.github.io/html/raccoon-stealer-v2-latest-generation-raccoon-family.html</guid>
-<pubDate>Wed, 02 Dec 2026 08:36:10 +0530</pubDate>
+<title>InRouter3XX V3.5.117 -- Predictable Session Tokens (Auth Bypass, Zero Credentials)</title>
+<link>https://n0tduck1e.github.io/vulns/inhand-networks/REPORT-AUTHBYPASS.html</link>
+<guid>https://n0tduck1e.github.io/vulns/inhand-networks/REPORT-AUTHBYPASS.html</guid>
+<pubDate>Fri, 16 Oct 2026 00:00:00 +0530</pubDate>
 </item>
 <item>
-<title>Security Advisory: Apache Commons Text Remote Code Execution Vulnerability (CVE-2022-42889)</title>
-<link>https://n0tduck1e.github.io/html/security-advisory-apache-commons-text-remote-code-execution-vulnerability.html</link>
-<guid>https://n0tduck1e.github.io/html/security-advisory-apache-commons-text-remote-code-execution-vulnerability.html</guid>
-<pubDate>Wed, 02 Dec 2026 08:36:10 +0530</pubDate>
+<title>InRouter3XX V3.5.117 -- Authenticated Root RCE (fully remote)</title>
+<link>https://n0tduck1e.github.io/vulns/inhand-networks/REPORT-RCE.html</link>
+<guid>https://n0tduck1e.github.io/vulns/inhand-networks/REPORT-RCE.html</guid>
+<pubDate>Thu, 01 Oct 2026 00:00:00 +0530</pubDate>
 </item>
 <item>
-<title>Technical Analysis of Rhadamanthys Obfuscation Techniques</title>
-<link>https://n0tduck1e.github.io/html/technical-analysis-rhadamanthys-obfuscation-techniques.html</link>
-<guid>https://n0tduck1e.github.io/html/technical-analysis-rhadamanthys-obfuscation-techniques.html</guid>
-<pubDate>Wed, 02 Dec 2026 08:36:10 +0530</pubDate>
+<title>Authenticated Command Injection in Radio Antenna Configuration</title>
+<link>https://n0tduck1e.github.io/vulns/milesight/all_reports/security-disclosure-antenna-cfg-command-injection.html</link>
+<guid>https://n0tduck1e.github.io/vulns/milesight/all_reports/security-disclosure-antenna-cfg-command-injection.html</guid>
+<pubDate>Thu, 01 Oct 2026 00:00:00 +0530</pubDate>
+</item>
+<item>
+<title>Authenticated Command Injection in Basic Station URI Synchronization</title>
+<link>https://n0tduck1e.github.io/vulns/milesight/all_reports/security-disclosure-basicstation-uri-command-injection.html</link>
+<guid>https://n0tduck1e.github.io/vulns/milesight/all_reports/security-disclosure-basicstation-uri-command-injection.html</guid>
+<pubDate>Thu, 01 Oct 2026 00:00:00 +0530</pubDate>
+</item>
+<item>
+<title>Configuration-Dependent Unauthenticated Root RCE through the Setup Wizard</title>
+<link>https://n0tduck1e.github.io/vulns/milesight/all_reports/security-disclosure-guide-wizard-rce.html</link>
+<guid>https://n0tduck1e.github.io/vulns/milesight/all_reports/security-disclosure-guide-wizard-rce.html</guid>
+<pubDate>Thu, 01 Oct 2026 00:00:00 +0530</pubDate>
+</item>
+<item>
+<title>Pre-Authentication Command Injection in miner.gen_txn</title>
+<link>https://n0tduck1e.github.io/vulns/milesight/all_reports/security-disclosure-miner-gen-txn-command-injection.html</link>
+<guid>https://n0tduck1e.github.io/vulns/milesight/all_reports/security-disclosure-miner-gen-txn-command-injection.html</guid>
+<pubDate>Thu, 01 Oct 2026 00:00:00 +0530</pubDate>
+</item>
+<item>
+<title>Unauthenticated Modbus-TCP Stack Overflow in modbus_slave</title>
+<link>https://n0tduck1e.github.io/vulns/milesight/all_reports/security-disclosure-modbus-slave-hexoverflow.html</link>
+<guid>https://n0tduck1e.github.io/vulns/milesight/all_reports/security-disclosure-modbus-slave-hexoverflow.html</guid>
+<pubDate>Thu, 01 Oct 2026 00:00:00 +0530</pubDate>
+</item>
+<item>
+<title>Unauthenticated Root Command Injection through MQTT Notifications</title>
+<link>https://n0tduck1e.github.io/vulns/milesight/all_reports/security-disclosure-mqtt-eventcore-command-injection.html</link>
+<guid>https://n0tduck1e.github.io/vulns/milesight/all_reports/security-disclosure-mqtt-eventcore-command-injection.html</guid>
+<pubDate>Thu, 01 Oct 2026 00:00:00 +0530</pubDate>
+</item>
+<item>
+<title>Default Administrator Credentials in Node-RED</title>
+<link>https://n0tduck1e.github.io/vulns/milesight/all_reports/security-disclosure-nodered-factory-credential-rce.html</link>
+<guid>https://n0tduck1e.github.io/vulns/milesight/all_reports/security-disclosure-nodered-factory-credential-rce.html</guid>
+<pubDate>Thu, 01 Oct 2026 00:00:00 +0530</pubDate>
+</item>
+<item>
+<title>Authenticated Command Injection in Node-RED Credential Synchronization</title>
+<link>https://n0tduck1e.github.io/vulns/milesight/all_reports/security-disclosure-nodered-security-command-injection.html</link>
+<guid>https://n0tduck1e.github.io/vulns/milesight/all_reports/security-disclosure-nodered-security-command-injection.html</guid>
+<pubDate>Thu, 01 Oct 2026 00:00:00 +0530</pubDate>
+</item>
+<item>
+<title>Authenticated Command Injection in Smart-Office Configuration</title>
+<link>https://n0tduck1e.github.io/vulns/milesight/all_reports/security-disclosure-smartoffice-url-command-injection.html</link>
+<guid>https://n0tduck1e.github.io/vulns/milesight/all_reports/security-disclosure-smartoffice-url-command-injection.html</guid>
+<pubDate>Thu, 01 Oct 2026 00:00:00 +0530</pubDate>
+</item>
+<item>
+<title>Unauthenticated Remote Denial of Service in eventcore via Zero-Length MQTT Message (NULL Dereference)</title>
+<link>https://n0tduck1e.github.io/vulns/milesight/security-disclosure-eventcore-zero-length-dos.html</link>
+<guid>https://n0tduck1e.github.io/vulns/milesight/security-disclosure-eventcore-zero-length-dos.html</guid>
+<pubDate>Thu, 01 Oct 2026 00:00:00 +0530</pubDate>
+</item>
+<item>
+<title>Unauthenticated Stack Buffer Overflow in modbus_slave via Modbus-TCP Write Requests (Hex-Expansion Overflow)</title>
+<link>https://n0tduck1e.github.io/vulns/milesight/security-disclosure-modbus-slave-hexoverflow.html</link>
+<guid>https://n0tduck1e.github.io/vulns/milesight/security-disclosure-modbus-slave-hexoverflow.html</guid>
+<pubDate>Thu, 01 Oct 2026 00:00:00 +0530</pubDate>
+</item>
+<item>
+<title>Embedded MQTT CA Private Key Permits Unauthorized Broker Access</title>
+<link>https://n0tduck1e.github.io/vulns/milesight/security-disclosure-mqtt-ca-key.html</link>
+<guid>https://n0tduck1e.github.io/vulns/milesight/security-disclosure-mqtt-ca-key.html</guid>
+<pubDate>Thu, 01 Oct 2026 00:00:00 +0530</pubDate>
 </item>
 <item>
 <title>The harness matters: comparable quality with 33% fewer tokens</title>
 <link>https://n0tduck1e.github.io/html/the-harness-matters-ai-reverse-engineering.html</link>
 <guid>https://n0tduck1e.github.io/html/the-harness-matters-ai-reverse-engineering.html</guid>
-<pubDate>Wed, 02 Dec 2026 08:36:10 +0530</pubDate>
+<pubDate>Mon, 14 Sep 2026 00:00:00 +0530</pubDate>
 </item>
 <item>
-<title>Reduce repeated reverse engineering. Keep the evidence.</title>
-<link>https://n0tduck1e.github.io/html/why-reverse-engineering-agents-need-a-shared-workspace.html</link>
-<guid>https://n0tduck1e.github.io/html/why-reverse-engineering-agents-need-a-shared-workspace.html</guid>
-<pubDate>Wed, 02 Dec 2026 08:36:10 +0530</pubDate>
-</item>
-<item>
-<title>BrainFuck</title>
-<link>https://n0tduck1e.github.io/html/BrainFuck.html</link>
-<guid>https://n0tduck1e.github.io/html/BrainFuck.html</guid>
-<pubDate>Sun, 29 Jun 2025 23:20:27 +0530</pubDate>
-</item>
-<item>
-<title>Collision From Pwnable.kr</title>
-<link>https://n0tduck1e.github.io/html/Collision_From_Pwnable.kr.html</link>
-<guid>https://n0tduck1e.github.io/html/Collision_From_Pwnable.kr.html</guid>
-<pubDate>Sun, 29 Jun 2025 23:20:27 +0530</pubDate>
-</item>
-<item>
-<title>DEVEL</title>
-<link>https://n0tduck1e.github.io/html/DEVEL.html</link>
-<guid>https://n0tduck1e.github.io/html/DEVEL.html</guid>
-<pubDate>Sun, 29 Jun 2025 23:20:27 +0530</pubDate>
-</item>
-<item>
-<title>Granny</title>
-<link>https://n0tduck1e.github.io/html/Granny.html</link>
-<guid>https://n0tduck1e.github.io/html/Granny.html</guid>
-<pubDate>Sun, 29 Jun 2025 23:20:27 +0530</pubDate>
-</item>
-<item>
-<title>Luke</title>
-<link>https://n0tduck1e.github.io/html/Luke.html</link>
-<guid>https://n0tduck1e.github.io/html/Luke.html</guid>
-<pubDate>Sun, 29 Jun 2025 23:20:27 +0530</pubDate>
-</item>
-<item>
-<title>Nasta Solutions 0-10</title>
-<link>https://n0tduck1e.github.io/html/Nasta_Solutions_0-10.html</link>
-<guid>https://n0tduck1e.github.io/html/Nasta_Solutions_0-10.html</guid>
-<pubDate>Sun, 29 Jun 2025 23:20:27 +0530</pubDate>
-</item>
-<item>
-<title>OneTwoSeven</title>
-<link>https://n0tduck1e.github.io/html/OneTwoSeven.html</link>
-<guid>https://n0tduck1e.github.io/html/OneTwoSeven.html</guid>
-<pubDate>Sun, 29 Jun 2025 23:20:27 +0530</pubDate>
-</item>
-<item>
-<title>Orw from Pwnable.tw</title>
-<link>https://n0tduck1e.github.io/html/Orw_from_Pwnable.tw.html</link>
-<guid>https://n0tduck1e.github.io/html/Orw_from_Pwnable.tw.html</guid>
-<pubDate>Sun, 29 Jun 2025 23:20:27 +0530</pubDate>
-</item>
-<item>
-<title>ACIM Botnet: BotNet for Linux</title>
-<link>https://n0tduck1e.github.io/html/acimbotnet.html</link>
-<guid>https://n0tduck1e.github.io/html/acimbotnet.html</guid>
-<pubDate>Sun, 29 Jun 2025 23:20:27 +0530</pubDate>
-</item>
-<item>
-<title>bof From Pwnable.kr</title>
-<link>https://n0tduck1e.github.io/html/bof_From_Pwnable.kr.html</link>
-<guid>https://n0tduck1e.github.io/html/bof_From_Pwnable.kr.html</guid>
-<pubDate>Sun, 29 Jun 2025 23:20:27 +0530</pubDate>
-</item>
-<item>
-<title>WriteUp for CodeFest</title>
-<link>https://n0tduck1e.github.io/html/codefest.html</link>
-<guid>https://n0tduck1e.github.io/html/codefest.html</guid>
-<pubDate>Sun, 29 Jun 2025 23:20:27 +0530</pubDate>
-</item>
-<item>
-<title>coin1 from pwnable.kr</title>
-<link>https://n0tduck1e.github.io/html/coin1_from_pwnable.kr.html</link>
-<guid>https://n0tduck1e.github.io/html/coin1_from_pwnable.kr.html</guid>
-<pubDate>Sun, 29 Jun 2025 23:20:27 +0530</pubDate>
-</item>
-<item>
-<title>fd from Pwnable.kr</title>
-<link>https://n0tduck1e.github.io/html/fd_from_Pwnable.kr.html</link>
-<guid>https://n0tduck1e.github.io/html/fd_from_Pwnable.kr.html</guid>
-<pubDate>Sun, 29 Jun 2025 23:20:27 +0530</pubDate>
-</item>
-<item>
-<title>flag From Pwnable.kr</title>
-<link>https://n0tduck1e.github.io/html/flag_From_Pwnable.kr.html</link>
-<guid>https://n0tduck1e.github.io/html/flag_From_Pwnable.kr.html</guid>
-<pubDate>Sun, 29 Jun 2025 23:20:27 +0530</pubDate>
+<title>Technical Analysis of Rhadamanthys Obfuscation Techniques</title>
+<link>https://n0tduck1e.github.io/html/technical-analysis-rhadamanthys-obfuscation-techniques.html</link>
+<guid>https://n0tduck1e.github.io/html/technical-analysis-rhadamanthys-obfuscation-techniques.html</guid>
+<pubDate>Tue, 21 Feb 2023 00:00:00 +0530</pubDate>
 </item>
 <item>
 <title>Let Me Sleep: Overview Of Modern Sleep Obfuscation Techniques</title>
 <link>https://n0tduck1e.github.io/html/let_me_sleep_research.html</link>
 <guid>https://n0tduck1e.github.io/html/let_me_sleep_research.html</guid>
-<pubDate>Sun, 29 Jun 2025 23:20:27 +0530</pubDate>
+<pubDate>Sun, 01 Jan 2023 00:00:00 +0530</pubDate>
+</item>
+<item>
+<title>Security Advisory: Apache Commons Text Remote Code Execution Vulnerability (CVE-2022-42889)</title>
+<link>https://n0tduck1e.github.io/html/security-advisory-apache-commons-text-remote-code-execution-vulnerability.html</link>
+<guid>https://n0tduck1e.github.io/html/security-advisory-apache-commons-text-remote-code-execution-vulnerability.html</guid>
+<pubDate>Tue, 18 Oct 2022 00:00:00 +0530</pubDate>
+</item>
+<item>
+<title>Raccoon Stealer v2: The Latest Generation of the Raccoon Family</title>
+<link>https://n0tduck1e.github.io/html/raccoon-stealer-v2-latest-generation-raccoon-family.html</link>
+<guid>https://n0tduck1e.github.io/html/raccoon-stealer-v2-latest-generation-raccoon-family.html</guid>
+<pubDate>Fri, 29 Jul 2022 00:00:00 +0530</pubDate>
 </item>
 <item>
 <title>Node-IPC developers deploys Supply Chain Attack</title>
 <link>https://n0tduck1e.github.io/html/peacenotwar.html</link>
 <guid>https://n0tduck1e.github.io/html/peacenotwar.html</guid>
-<pubDate>Sun, 29 Jun 2025 23:20:27 +0530</pubDate>
-</item>
-<item>
-<title>RedLine Malware: Stealer Written In .Net</title>
-<link>https://n0tduck1e.github.io/html/redline_stealer.html</link>
-<guid>https://n0tduck1e.github.io/html/redline_stealer.html</guid>
-<pubDate>Sun, 29 Jun 2025 23:20:27 +0530</pubDate>
-</item>
-<item>
-<title>Start from Pwnable.tw</title>
-<link>https://n0tduck1e.github.io/html/start_from_pwnabletw.html</link>
-<guid>https://n0tduck1e.github.io/html/start_from_pwnabletw.html</guid>
-<pubDate>Sun, 29 Jun 2025 23:20:27 +0530</pubDate>
+<pubDate>Tue, 01 Mar 2022 00:00:00 +0530</pubDate>
 </item>
 <item>
 <title>StrRat Malware: RAT With Ransomware Module</title>
 <link>https://n0tduck1e.github.io/html/strrat_malware.html</link>
 <guid>https://n0tduck1e.github.io/html/strrat_malware.html</guid>
-<pubDate>Sun, 29 Jun 2025 23:20:27 +0530</pubDate>
+<pubDate>Sat, 01 May 2021 00:00:00 +0530</pubDate>
 </item>
 <item>
 <title>Vaccine Internet Survey Malspam</title>
 <link>https://n0tduck1e.github.io/html/vaccine_maldoc.html</link>
 <guid>https://n0tduck1e.github.io/html/vaccine_maldoc.html</guid>
-<pubDate>Sun, 29 Jun 2025 23:20:27 +0530</pubDate>
+<pubDate>Thu, 01 Apr 2021 00:00:00 +0530</pubDate>
+</item>
+<item>
+<title>Collision From Pwnable.kr</title>
+<link>https://n0tduck1e.github.io/html/Collision_From_Pwnable.kr.html</link>
+<guid>https://n0tduck1e.github.io/html/Collision_From_Pwnable.kr.html</guid>
+<pubDate>Fri, 01 Jan 2021 00:00:00 +0530</pubDate>
+</item>
+<item>
+<title>Nasta Solutions 0-10</title>
+<link>https://n0tduck1e.github.io/html/Nasta_Solutions_0-10.html</link>
+<guid>https://n0tduck1e.github.io/html/Nasta_Solutions_0-10.html</guid>
+<pubDate>Fri, 01 Jan 2021 00:00:00 +0530</pubDate>
+</item>
+<item>
+<title>Orw from Pwnable.tw</title>
+<link>https://n0tduck1e.github.io/html/Orw_from_Pwnable.tw.html</link>
+<guid>https://n0tduck1e.github.io/html/Orw_from_Pwnable.tw.html</guid>
+<pubDate>Fri, 01 Jan 2021 00:00:00 +0530</pubDate>
+</item>
+<item>
+<title>ACIM Botnet: BotNet for Linux</title>
+<link>https://n0tduck1e.github.io/html/acimbotnet.html</link>
+<guid>https://n0tduck1e.github.io/html/acimbotnet.html</guid>
+<pubDate>Fri, 01 Jan 2021 00:00:00 +0530</pubDate>
+</item>
+<item>
+<title>bof From Pwnable.kr</title>
+<link>https://n0tduck1e.github.io/html/bof_From_Pwnable.kr.html</link>
+<guid>https://n0tduck1e.github.io/html/bof_From_Pwnable.kr.html</guid>
+<pubDate>Fri, 01 Jan 2021 00:00:00 +0530</pubDate>
+</item>
+<item>
+<title>WriteUp for CodeFest</title>
+<link>https://n0tduck1e.github.io/html/codefest.html</link>
+<guid>https://n0tduck1e.github.io/html/codefest.html</guid>
+<pubDate>Fri, 01 Jan 2021 00:00:00 +0530</pubDate>
+</item>
+<item>
+<title>coin1 from pwnable.kr</title>
+<link>https://n0tduck1e.github.io/html/coin1_from_pwnable.kr.html</link>
+<guid>https://n0tduck1e.github.io/html/coin1_from_pwnable.kr.html</guid>
+<pubDate>Fri, 01 Jan 2021 00:00:00 +0530</pubDate>
+</item>
+<item>
+<title>fd from Pwnable.kr</title>
+<link>https://n0tduck1e.github.io/html/fd_from_Pwnable.kr.html</link>
+<guid>https://n0tduck1e.github.io/html/fd_from_Pwnable.kr.html</guid>
+<pubDate>Fri, 01 Jan 2021 00:00:00 +0530</pubDate>
+</item>
+<item>
+<title>flag From Pwnable.kr</title>
+<link>https://n0tduck1e.github.io/html/flag_From_Pwnable.kr.html</link>
+<guid>https://n0tduck1e.github.io/html/flag_From_Pwnable.kr.html</guid>
+<pubDate>Fri, 01 Jan 2021 00:00:00 +0530</pubDate>
+</item>
+<item>
+<title>RedLine Malware: Stealer Written In .Net</title>
+<link>https://n0tduck1e.github.io/html/redline_stealer.html</link>
+<guid>https://n0tduck1e.github.io/html/redline_stealer.html</guid>
+<pubDate>Fri, 01 Jan 2021 00:00:00 +0530</pubDate>
+</item>
+<item>
+<title>Start from Pwnable.tw</title>
+<link>https://n0tduck1e.github.io/html/start_from_pwnabletw.html</link>
+<guid>https://n0tduck1e.github.io/html/start_from_pwnabletw.html</guid>
+<pubDate>Fri, 01 Jan 2021 00:00:00 +0530</pubDate>
+</item>
+<item>
+<title>Granny</title>
+<link>https://n0tduck1e.github.io/html/Granny.html</link>
+<guid>https://n0tduck1e.github.io/html/Granny.html</guid>
+<pubDate>Sun, 01 Mar 2020 00:00:00 +0530</pubDate>
+</item>
+<item>
+<title>BrainFuck</title>
+<link>https://n0tduck1e.github.io/html/BrainFuck.html</link>
+<guid>https://n0tduck1e.github.io/html/BrainFuck.html</guid>
+<pubDate>Wed, 01 Jan 2020 00:00:00 +0530</pubDate>
+</item>
+<item>
+<title>DEVEL</title>
+<link>https://n0tduck1e.github.io/html/DEVEL.html</link>
+<guid>https://n0tduck1e.github.io/html/DEVEL.html</guid>
+<pubDate>Wed, 01 Jan 2020 00:00:00 +0530</pubDate>
+</item>
+<item>
+<title>Luke</title>
+<link>https://n0tduck1e.github.io/html/Luke.html</link>
+<guid>https://n0tduck1e.github.io/html/Luke.html</guid>
+<pubDate>Tue, 01 Jan 2019 00:00:00 +0530</pubDate>
+</item>
+<item>
+<title>OneTwoSeven</title>
+<link>https://n0tduck1e.github.io/html/OneTwoSeven.html</link>
+<guid>https://n0tduck1e.github.io/html/OneTwoSeven.html</guid>
+<pubDate>Tue, 01 Jan 2019 00:00:00 +0530</pubDate>
 </item>
 </channel>
 </rss>
